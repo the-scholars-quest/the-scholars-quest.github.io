@@ -7,9 +7,9 @@
 <style>
   :root {
     --navy: rgb(25, 50, 75);
-    --navy-dark: rgba(0, 12, 23, 0.95);
-    --navy-card: rgba(8, 22, 38, 0.92);
-    --navy-hover: rgba(34, 66, 98, 0.78);
+    --navy-dark: rgba(0, 12, 23, 0.96);
+    --navy-card: rgba(8, 22, 38, 0.94);
+    --navy-hover: rgba(34, 66, 98, 0.8);
     --gold: rgb(219, 165, 27);
     --gold-dim: rgba(219, 165, 27, 0.35);
     --gold-glow: rgba(219, 165, 27, 0.22);
@@ -25,52 +25,54 @@
     background-color: var(--navy);
     color: var(--text);
     font-family: sans-serif;
+    overflow-x: hidden;
   }
+  body.has-selection.admin-unlocked { padding-bottom: 76px; }
 
   /* Header */
   header {
     background: var(--navy-dark);
     border-bottom: 2px solid var(--gold);
     box-shadow: 0 2px 18px var(--gold-glow);
-    padding: 12px 18px;
+    padding: 10px 16px;
     display: flex; align-items: center; justify-content: space-between;
-    gap: 12px; flex-wrap: wrap;
-    position: sticky; top: 0; z-index: 50;
+    gap: 10px; flex-wrap: wrap;
+    position: sticky; top: 0; z-index: 60;
   }
-  .brand { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .brand h1 {
-    margin: 0; font-size: 1.25rem; letter-spacing: 1px;
+    margin: 0; font-size: 1.15rem; letter-spacing: 0.8px;
     color: var(--gold); font-family: Georgia, serif; text-transform: uppercase;
   }
-  .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .nav-links { display: flex; gap: 6px; }
   .nav-links a {
-    color: var(--muted); text-decoration: none; font-size: 0.85rem;
-    border: 1px solid var(--gold-dim); padding: 4px 10px;
+    color: var(--muted); text-decoration: none; font-size: 0.82rem;
+    border: 1px solid var(--gold-dim); padding: 4px 9px;
   }
   .nav-links a:hover { color: #fff; border-color: var(--gold); }
-
-  .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
   /* Buttons & Inputs */
   button {
     background: var(--navy); color: var(--text);
     border: 1px solid var(--gold-dim);
-    padding: 6px 11px; font-size: 0.85rem; cursor: pointer;
+    padding: 7px 11px; font-size: 0.84rem; cursor: pointer;
     font-family: sans-serif; transition: background 0.12s, border-color 0.12s;
+    touch-action: manipulation;
   }
   button:hover:not(:disabled) { border-color: var(--gold); background: var(--navy-hover); }
-  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button:disabled { opacity: 0.42; cursor: not-allowed; }
   button.gold {
     background: var(--gold); color: #000; font-weight: 700; border-color: var(--gold);
   }
   button.gold:hover:not(:disabled) { background: #fff; border-color: #fff; color: #000; }
   button.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
-  button.danger:hover { filter: brightness(1.15); }
+  button.danger:hover:not(:disabled) { filter: brightness(1.15); }
 
   input[type="text"], input[type="password"], select, textarea {
     background: var(--navy); color: #fff;
-    border: 1px solid #000; padding: 7px 9px; font-size: 0.9rem;
-    font-family: sans-serif;
+    border: 1px solid #000; padding: 8px 10px; font-size: 0.9rem;
+    font-family: sans-serif; max-width: 100%;
   }
   input:focus, select:focus, textarea:focus {
     outline: 1px solid var(--gold); border-color: var(--gold);
@@ -80,75 +82,80 @@
   .uplink-bar {
     display: none;
     background: #000b16;
-    border-bottom: 1px solid var(--gold);
-    padding: 10px 18px;
+    border-bottom: 2px solid var(--gold);
+    padding: 12px 16px;
     gap: 10px; flex-wrap: wrap; align-items: center;
   }
   .uplink-bar.open { display: flex; }
   .uplink-status {
-    font-family: monospace; font-size: 0.82rem; color: var(--terminal);
-    background: #000; border: 1px solid #1e3a20; padding: 5px 10px;
-    max-width: 100%; overflow-x: auto; white-space: nowrap;
+    font-family: monospace; font-size: 0.8rem; color: var(--terminal);
+    background: #000; border: 1px solid #1e3a20; padding: 6px 10px;
+    flex: 1 1 260px; white-space: pre-wrap; word-break: break-word;
   }
+  .uplink-status.err { color: #ff6b6b; border-color: #6b1d1d; }
   .unsaved-badge {
-    background: var(--gold); color: #000; font-weight: 700;
-    padding: 2px 7px; font-size: 0.78rem; display: none;
+    background: #000; color: var(--gold); border: 1px solid #000;
+    font-weight: 700; padding: 1px 6px; font-size: 0.76rem; margin-left: 4px; display: none;
   }
   .unsaved-badge.show { display: inline-block; }
 
-  /* Main Layout */
+  /* Workspace Grid */
   .workspace {
     display: grid;
-    grid-template-columns: 330px 1fr;
-    min-height: calc(100vh - 64px);
+    grid-template-columns: 350px 1fr;
+    min-height: calc(100vh - 58px);
     align-items: start;
   }
 
-  /* Left Tree Sidebar */
+  /* Tree Drawer / Sidebar */
+  .drawer-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 80;
+  }
+  .drawer-backdrop.open { display: block; }
+
   .tree-pane {
     background: var(--navy-dark);
     border-right: 2px solid var(--gold-dim);
-    min-height: calc(100vh - 64px);
-    position: sticky; top: 60px;
-    max-height: calc(100vh - 60px);
+    min-height: calc(100vh - 58px);
+    position: sticky; top: 56px;
+    max-height: calc(100vh - 56px);
     display: flex; flex-direction: column;
   }
   .tree-head {
     padding: 10px 12px;
     border-bottom: 1px solid var(--gold-dim);
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    flex-wrap: wrap;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
   }
   .tree-head-title {
     color: var(--gold); font-weight: 700; font-size: 0.9rem;
     font-family: Georgia, serif; letter-spacing: 0.5px;
   }
   .tree-controls { display: flex; gap: 4px; flex-wrap: wrap; }
-  .tree-controls button { padding: 3px 7px; font-size: 0.75rem; }
+  .tree-controls button { padding: 4px 8px; font-size: 0.76rem; }
+  .mobile-close-tree { display: none; }
 
-  .tree-scroll { flex: 1; overflow-y: auto; padding: 10px 8px 24px 8px; }
+  .tree-scroll { flex: 1; overflow-y: auto; padding: 10px 8px 36px; -webkit-overflow-scrolling: touch; }
 
-  /* Tree Diagram Styling with Gold Branch Connectors */
-  .tree-ul {
-    list-style: none; margin: 0; padding-left: 16px; position: relative;
-  }
+  /* Tree Diagram Connector Lines */
+  .tree-ul { list-style: none; margin: 0; padding-left: 16px; position: relative; }
   .tree-ul.root { padding-left: 0; }
-  .tree-li { position: relative; margin: 2px 0; }
+  .tree-li { position: relative; margin: 3px 0; }
   .tree-ul:not(.root)::before {
-    content: ""; position: absolute; left: 6px; top: 0; bottom: 12px;
+    content: ""; position: absolute; left: 6px; top: 0; bottom: 14px;
     border-left: 1px solid var(--gold-dim);
   }
   .tree-ul:not(.root) > .tree-li::before {
-    content: ""; position: absolute; left: -10px; top: 15px; width: 10px;
+    content: ""; position: absolute; left: -10px; top: 17px; width: 10px;
     border-top: 1px solid var(--gold-dim);
   }
 
   .tree-node {
     display: flex; align-items: center; gap: 5px;
-    padding: 6px 7px; border: 1px solid transparent;
+    padding: 7px 7px; border: 1px solid transparent;
     cursor: pointer; user-select: none;
-    background: rgba(25, 50, 75, 0.28);
+    background: rgba(25, 50, 75, 0.3);
     transition: background 0.1s, border-color 0.1s;
+    min-height: 34px;
   }
   .tree-node:hover { background: var(--navy-hover); border-color: var(--gold-dim); }
   .tree-node.active {
@@ -156,30 +163,28 @@
     border-color: var(--gold);
     box-shadow: inset 3px 0 0 var(--gold);
   }
-  .tree-node.drag-over {
-    border-color: var(--terminal);
-    background: rgba(0, 255, 0, 0.14);
-  }
+  .tree-node.drag-over { border-color: var(--terminal); background: rgba(0, 255, 0, 0.15); }
   body.is-dragging .tree-node * { pointer-events: none; }
 
   .twisty {
-    width: 16px; text-align: center; color: var(--gold); font-size: 0.78rem; flex-shrink: 0;
+    width: 20px; height: 22px; display: inline-flex; align-items: center; justify-content: center;
+    color: var(--gold); font-size: 0.85rem; flex-shrink: 0;
   }
   .node-label {
     flex: 1; font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .node-count {
-    font-size: 0.75rem; color: var(--gold); background: rgba(0, 0, 0, 0.5);
-    padding: 1px 6px; border: 1px solid var(--gold-dim);
+    font-size: 0.74rem; color: var(--gold); background: rgba(0, 0, 0, 0.55);
+    padding: 1px 6px; border: 1px solid var(--gold-dim); flex-shrink: 0;
   }
-  .node-admin-btns { display: none; gap: 2px; }
+  .node-admin-btns { display: none; gap: 2px; flex-shrink: 0; }
   body.admin-unlocked .node-admin-btns { display: inline-flex; }
-  .node-admin-btns button { padding: 1px 5px; font-size: 0.72rem; }
+  .node-admin-btns button { padding: 2px 6px; font-size: 0.74rem; min-width: 24px; }
   .node-send-btn { display: none !important; background: var(--gold); color: #000; font-weight: 700; }
   body.admin-unlocked.has-selection .node-send-btn { display: inline-block !important; }
 
   /* Right Content Pane */
-  .content-pane { padding: 16px 20px 50px; min-width: 0; }
+  .content-pane { padding: 14px 18px 40px; min-width: 0; }
 
   .filter-box {
     background: var(--navy-dark);
@@ -190,25 +195,24 @@
     display: flex; flex-direction: column; gap: 10px;
   }
   .filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .filter-row input[type="text"] { flex: 1; min-width: 190px; }
+  .filter-row input[type="text"] { flex: 1 1 200px; }
   label.chk {
-    display: inline-flex; align-items: center; gap: 5px;
+    display: inline-flex; align-items: center; gap: 6px;
     font-size: 0.84rem; color: var(--muted); cursor: pointer; user-select: none;
   }
-  label.chk input { accent-color: var(--gold); }
+  label.chk input { accent-color: var(--gold); width: 16px; height: 16px; }
 
-  /* Visual Tree Diagram Map Mode */
+  /* Visual Tree Map */
   .diagram-panel {
     display: none;
     background: var(--navy-dark);
     border: 1px solid var(--gold);
-    padding: 18px;
-    margin-bottom: 16px;
-    overflow-x: auto;
+    padding: 16px; margin-bottom: 16px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
   }
   .diagram-panel.open { display: block; }
   .diagram-title {
-    color: var(--gold); font-family: Georgia, serif; margin: 0 0 14px 0;
+    color: var(--gold); font-family: Georgia, serif; margin: 0 0 12px 0;
     border-bottom: 1px solid var(--gold-dim); padding-bottom: 6px;
     display: flex; justify-content: space-between; align-items: center;
   }
@@ -216,9 +220,7 @@
     padding-top: 18px; position: relative; display: flex; justify-content: flex-start;
     margin: 0; padding-left: 0; list-style: none; gap: 10px;
   }
-  .map-tree li {
-    text-align: center; position: relative; padding: 18px 4px 0 4px;
-  }
+  .map-tree li { text-align: center; position: relative; padding: 18px 4px 0 4px; }
   .map-tree li::before, .map-tree li::after {
     content: ''; position: absolute; top: 0; right: 50%;
     border-top: 1px solid var(--gold); width: 50%; height: 18px;
@@ -238,15 +240,15 @@
     color: #fff; font-size: 0.82rem; cursor: pointer; white-space: nowrap;
   }
   .map-box:hover { background: var(--gold); color: #000; font-weight: 700; }
-  .map-box span { opacity: 0.8; font-size: 0.75rem; margin-left: 4px; }
+  .map-box span { opacity: 0.8; font-size: 0.74rem; margin-left: 4px; }
 
-  /* Breadcrumb & Selection Toolbar */
+  /* View Toolbar */
   .view-bar {
     display: flex; align-items: center; justify-content: space-between;
     gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
     padding-bottom: 8px; border-bottom: 1px solid var(--gold-dim);
   }
-  .crumbs { font-family: Georgia, serif; font-size: 1.08rem; color: var(--gold); }
+  .crumbs { font-family: Georgia, serif; font-size: 1.05rem; color: var(--gold); }
   .crumbs span.sep { color: var(--muted); margin: 0 6px; }
   .crumbs a { color: var(--gold); text-decoration: none; cursor: pointer; }
   .crumbs a:hover { text-decoration: underline; }
@@ -266,37 +268,57 @@
   body.admin-unlocked .db-item { cursor: grab; }
   .db-item:hover { background: var(--navy-card); border-color: var(--gold); }
   .db-item.selected {
-    background: rgba(219, 165, 27, 0.16);
+    background: rgba(219, 165, 27, 0.17);
     border-color: var(--gold);
     box-shadow: 0 0 10px var(--gold-glow);
   }
   .db-item-meta {
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    margin-bottom: 7px; font-size: 0.8rem; color: var(--muted);
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    margin-bottom: 8px; font-size: 0.8rem; color: var(--muted);
   }
+  .entry-chk {
+    display: none; width: 18px; height: 18px; accent-color: var(--gold);
+    cursor: pointer; margin: 0; flex-shrink: 0;
+  }
+  body.admin-unlocked .entry-chk { display: inline-block; }
+
   .db-type-badge {
     background: var(--gold); color: #000; font-weight: 700;
-    padding: 1px 7px; font-size: 0.74rem; text-transform: uppercase;
+    padding: 2px 7px; font-size: 0.72rem; text-transform: uppercase;
   }
   .db-cat-badge {
     background: var(--navy); color: var(--gold);
-    border: 1px solid var(--gold-dim); padding: 1px 7px; font-size: 0.75rem;
-    cursor: pointer;
+    border: 1px solid var(--gold-dim); padding: 2px 7px; font-size: 0.75rem; cursor: pointer;
   }
   .db-cat-badge:hover { border-color: var(--gold); }
   .db-tag {
     background: rgba(25, 50, 75, 0.9); color: #cbe4ff;
-    border: 1px solid #355a7d; padding: 1px 6px; font-size: 0.75rem; cursor: pointer;
+    border: 1px solid #355a7d; padding: 2px 6px; font-size: 0.75rem; cursor: pointer;
   }
   .db-tag:hover { border-color: var(--gold); color: var(--gold); }
   .db-item-content {
-    font-size: 0.95rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+    font-size: 0.95rem; line-height: 1.52; white-space: pre-wrap; word-break: break-word;
   }
   .db-item-content a { color: #7ac7ff; word-break: break-all; }
   .db-item-content a:hover { color: var(--gold); }
-  .item-actions { margin-left: auto; display: none; gap: 5px; }
+  .item-actions { margin-left: auto; display: none; gap: 6px; }
   body.admin-unlocked .item-actions { display: inline-flex; }
-  .item-actions button { padding: 2px 7px; font-size: 0.74rem; }
+  .item-actions button { padding: 4px 9px; font-size: 0.76rem; }
+
+  /* Sticky Bottom Bulk Action Bar */
+  .selection-bar {
+    display: none;
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 120;
+    background: #000b16;
+    border-top: 2px solid var(--gold);
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.7);
+    padding: 10px 16px;
+    align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+  }
+  body.admin-unlocked.has-selection .selection-bar { display: flex; }
+  .sel-count-pill {
+    color: var(--gold); font-weight: 700; font-size: 0.9rem; margin-right: 6px;
+  }
 
   .pager {
     margin-top: 16px; padding: 10px 14px;
@@ -304,63 +326,77 @@
     display: flex; align-items: center; justify-content: space-between;
     flex-wrap: wrap; gap: 10px; font-size: 0.88rem;
   }
-
   .empty-state {
-    text-align: center; padding: 48px 20px; color: var(--muted);
+    text-align: center; padding: 44px 18px; color: var(--muted);
     background: var(--navy-dark); border: 1px dashed var(--gold-dim);
   }
 
   /* Modals */
   .modal-bg {
-    position: fixed; inset: 0; background: rgba(0, 6, 14, 0.78);
+    position: fixed; inset: 0; background: rgba(0, 6, 14, 0.8);
     display: none; align-items: center; justify-content: center; z-index: 200;
-    padding: 14px;
+    padding: 12px;
   }
   .modal-bg.open { display: flex; }
   .modal {
     background: var(--navy-dark);
     border: 2px solid var(--gold);
     box-shadow: 0 0 24px var(--gold-glow);
-    width: 520px; max-width: 100%; max-height: 92vh; overflow-y: auto;
-    padding: 20px; display: flex; flex-direction: column; gap: 12px;
+    width: 560px; max-width: 100%; max-height: 92vh; overflow-y: auto;
+    padding: 18px; display: flex; flex-direction: column; gap: 12px;
   }
   .modal h2 {
     margin: 0; color: var(--gold); font-family: Georgia, serif;
-    border-bottom: 1px solid var(--gold-dim); padding-bottom: 8px; font-size: 1.15rem;
+    border-bottom: 1px solid var(--gold-dim); padding-bottom: 8px; font-size: 1.12rem;
   }
   .field { display: flex; flex-direction: column; gap: 5px; font-size: 0.88rem; }
-  .field label { color: #fff; }
-  .field textarea { min-height: 110px; resize: vertical; }
+  .field label { color: #fff; font-weight: 600; }
+  .field textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
+  .inline-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .inline-row > * { flex: 1 1 140px; }
+  .modal-section {
+    border-top: 1px solid var(--gold-dim); padding-top: 10px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
   .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .hint { font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
 
   #statusConsole {
     background: #000; color: var(--terminal); font-family: monospace;
-    font-size: 0.82rem; padding: 10px; border: 1px solid #1e3a20;
-    white-space: pre-wrap; max-height: 160px; overflow-y: auto; display: none;
+    font-size: 0.8rem; padding: 10px; border: 1px solid #1e3a20;
+    white-space: pre-wrap; max-height: 150px; overflow-y: auto; display: none;
   }
   #statusConsole.show { display: block; }
 
   #toast {
-    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
     background: #000; color: var(--gold); border: 1px solid var(--gold);
-    padding: 8px 16px; font-size: 0.88rem; opacity: 0; pointer-events: none;
-    transition: opacity 0.2s; z-index: 300;
+    padding: 9px 16px; font-size: 0.88rem; opacity: 0; pointer-events: none;
+    transition: opacity 0.2s; z-index: 300; max-width: 92vw; text-align: center;
   }
   #toast.show { opacity: 1; }
 
-  /* Mobile */
+  /* Mobile & Tablet Responsive */
   .mobile-tree-btn { display: none; }
-  @media (max-width: 860px) {
+  @media (max-width: 900px) {
     .workspace { grid-template-columns: 1fr; }
-    .tree-pane {
-      position: static; max-height: none; min-height: 0;
-      border-right: none; border-bottom: 2px solid var(--gold);
-      display: none;
-    }
-    .tree-pane.mobile-open { display: flex; }
     .mobile-tree-btn { display: inline-block; }
+    .mobile-close-tree { display: inline-block; }
+    .tree-pane {
+      position: fixed; top: 0; left: 0; bottom: 0; width: min(88vw, 360px);
+      max-height: 100vh; min-height: 100vh; z-index: 90;
+      border-right: 2px solid var(--gold);
+      transform: translateX(-105%);
+      transition: transform 0.2s ease;
+    }
+    .tree-pane.mobile-open { transform: translateX(0); }
+    header { padding: 10px 12px; }
+    .brand h1 { font-size: 1rem; }
+    .content-pane { padding: 12px 10px 40px; }
+    button { min-height: 36px; }
     input[type="text"], input[type="password"], select, textarea { font-size: 16px !important; padding: 10px; }
-    .content-pane { padding: 12px; }
+    .tree-node { padding: 9px 8px; }
+    .node-admin-btns button { min-height: 30px; padding: 3px 8px; }
   }
 </style>
 </head>
@@ -375,34 +411,38 @@
     </nav>
   </div>
   <div class="header-actions">
-    <button class="mobile-tree-btn" id="btnToggleMobileTree">☰ Categories</button>
-    <button id="btnToggleDiagram">Tree Diagram</button>
-    <button class="gold admin-only" id="btnQuickInject">+ Inject Entry</button>
+    <button class="mobile-tree-btn" id="btnToggleMobileTree">☰ Tree</button>
+    <button id="btnToggleDiagram">Diagram</button>
+    <button class="gold admin-only" id="btnQuickInject">+ Inject</button>
     <button id="btnUplinkToggle">Master Uplink</button>
   </div>
 </header>
 
 <!-- Integrated Master Uplink Panel -->
 <div class="uplink-bar" id="uplinkBar">
-  <input type="password" id="ghToken" placeholder="GitHub Token (ghp_...)" style="width:230px">
-  <label class="chk"><input type="checkbox" id="rememberToken"> Remember on this browser</label>
-  <button class="gold" id="btnUnlock">Unlock Admin</button>
+  <input type="password" id="ghToken" placeholder="GitHub Token (ghp_... or github_pat_...)" style="flex:1 1 220px;max-width:300px">
+  <label class="chk"><input type="checkbox" id="rememberToken"> Remember</label>
+  <button class="gold" id="btnUnlock">Unlock GitHub</button>
+  <button id="btnUnlockOffline" title="Edit, compile, and organize locally without a GitHub token, then download JSON">Offline Edit</button>
   <button class="admin-only" id="btnLock">Lock</button>
-  <button class="admin-only" id="btnUndo" disabled>Undo (Ctrl+Z)</button>
-  <button class="gold admin-only" id="btnPushGitHub">Push to GitHub <span class="unsaved-badge" id="unsavedBadge">0</span></button>
-  <button class="admin-only" id="btnDownloadBackup" title="Download local backup of collections_data.json">Backup JSON</button>
-  <div class="uplink-status" id="uplinkStatus">READY — Locked (Read-Only)</div>
+  <button class="admin-only" id="btnUndo" disabled>Undo</button>
+  <button class="gold admin-only" id="btnPushGitHub">Push to GitHub<span class="unsaved-badge" id="unsavedBadge">0</span></button>
+  <button class="admin-only" id="btnDownloadBackup" title="Download collections_data.json">Backup JSON</button>
+  <div class="uplink-status" id="uplinkStatus">LOCKED — Read-Only Mode. Click Unlock GitHub (or Offline Edit) to reveal Edit, Delete, Compile, and Tree tools.</div>
 </div>
 
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+
 <div class="workspace">
-  <!-- Interactive Nested Tree Sidebar -->
+  <!-- Interactive Nested Tree Sidebar / Mobile Drawer -->
   <aside class="tree-pane" id="treePane">
     <div class="tree-head">
       <span class="tree-head-title">INDEX TREE</span>
       <div class="tree-controls">
-        <button id="btnExpandAll" title="Expand all branches">Expand</button>
-        <button id="btnCollapseAll" title="Collapse all branches">Collapse</button>
+        <button id="btnExpandAll">Expand</button>
+        <button id="btnCollapseAll">Collapse</button>
         <button class="gold admin-only" id="btnAddRootCat">+ Root</button>
+        <button class="mobile-close-tree" id="btnCloseMobileTree">✕</button>
       </div>
     </div>
     <div class="tree-scroll" id="treeContainer"></div>
@@ -439,7 +479,7 @@
         <label class="chk"><input type="checkbox" id="fGlobalSearch"> Search entire archive</label>
         <span id="activeTagWrap" style="display:none;font-size:0.84rem;color:var(--gold)">
           Tag: <strong id="activeTagName"></strong>
-          <button id="btnClearTag" style="padding:1px 6px;margin-left:4px">×</button>
+          <button id="btnClearTag" style="padding:2px 7px;margin-left:4px;min-height:auto">×</button>
         </span>
       </div>
     </section>
@@ -447,10 +487,8 @@
     <div class="view-bar">
       <div class="crumbs" id="breadcrumbs">All Collections</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-        <span id="selInfo" style="font-size:0.82rem;color:var(--gold)"></span>
         <button class="admin-only" id="btnSelectPage">Select Page</button>
-        <button class="admin-only" id="btnClearSel">Clear Sel</button>
-        <button class="admin-only" id="btnMoveAllBranch">Move All Here...</button>
+        <button class="admin-only" id="btnManageBranch">Manage Branch</button>
       </div>
     </div>
 
@@ -460,7 +498,7 @@
 
     <div class="pager">
       <div id="pagerInfo">0 entries</div>
-      <div style="display:flex;gap:8px;align-items:center">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <select id="fPageSize">
           <option value="50" selected>50 / page</option>
           <option value="100">100 / page</option>
@@ -474,27 +512,38 @@
   </main>
 </div>
 
+<!-- Sticky Bottom Bulk Action Bar (Works on Mobile & Desktop) -->
+<div class="selection-bar" id="selectionBar">
+  <span class="sel-count-pill" id="selCountPill">0 selected</span>
+  <button class="gold" id="btnCompileSelected">Compile / Merge</button>
+  <button id="btnMoveSelected">Move to...</button>
+  <button class="danger" id="btnDeleteSelected">Delete</button>
+  <button id="btnClearSel">Clear</button>
+</div>
+
 <div id="toast"></div>
 
-<!-- Inject / Edit Entry Modal (Integrated admin.html) -->
+<!-- Inject / Edit Entry Modal -->
 <div class="modal-bg" id="entryModal">
   <div class="modal">
     <h2 id="entryModalTitle">MASTER UPLINK — INJECT ENTRY</h2>
     <div class="field">
-      <label>Category (any root or sub-category):</label>
+      <label>Category:</label>
       <select id="eCategory"></select>
     </div>
-    <div class="field">
-      <label>Media Type:</label>
-      <select id="eType">
-        <option value="Text">Text</option>
-        <option value="Link">Link</option>
-        <option value="Video">Video</option>
-      </select>
-    </div>
-    <div class="field">
-      <label>Tags (comma separated):</label>
-      <input type="text" id="eTags" placeholder="e.g. blog, history, rome">
+    <div class="inline-row">
+      <div class="field">
+        <label>Media Type:</label>
+        <select id="eType">
+          <option value="Text">Text</option>
+          <option value="Link">Link</option>
+          <option value="Video">Video</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Tags (comma separated):</label>
+        <input type="text" id="eTags" placeholder="e.g. blog, history, rome">
+      </div>
     </div>
     <div class="field">
       <label>Content / Links:</label>
@@ -503,13 +552,80 @@
     <div id="statusConsole"></div>
     <div class="modal-actions">
       <button onclick="closeModal('entryModal')">Cancel</button>
-      <button id="btnEntryStage">Save Draft Only</button>
-      <button class="gold" id="btnEntryPush">Save & Push to GitHub</button>
+      <button id="btnEntryStage">Save Draft</button>
+      <button class="gold" id="btnEntryPush">Save &amp; Push to GitHub</button>
     </div>
   </div>
 </div>
 
-<!-- Category Create / Edit / Nest / Move All / Delete Modal -->
+<!-- Compile / Merge Selected Entries Modal -->
+<div class="modal-bg" id="compileModal">
+  <div class="modal">
+    <h2 id="compileTitle">Compile / Merge Entries</h2>
+    <div class="inline-row">
+      <div class="field">
+        <label>Line Break / Separator:</label>
+        <select id="compSep">
+          <option value="blank" selected>Blank Line (Paragraphs)</option>
+          <option value="newline">Single Line Break</option>
+          <option value="hr">Divider (---)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Merge Order:</label>
+        <select id="compOrder">
+          <option value="oldest" selected>Oldest → Newest</option>
+          <option value="newest">Newest → Oldest</option>
+          <option value="selection">Selection Order</option>
+        </select>
+      </div>
+    </div>
+    <div class="inline-row">
+      <div class="field">
+        <label>Target Category:</label>
+        <select id="compCategory"></select>
+      </div>
+      <div class="field">
+        <label>Media Type:</label>
+        <select id="compType">
+          <option value="Text">Text</option>
+          <option value="Link">Link</option>
+          <option value="Video">Video</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Combined Tags (auto-merged, editable):</label>
+      <input type="text" id="compTags">
+    </div>
+    <div class="field">
+      <label>Compiled Preview (preserves all line breaks — edit freely):</label>
+      <textarea id="compPreview" style="min-height:180px"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button onclick="closeModal('compileModal')">Cancel</button>
+      <button id="btnCompileDraft">Compile (Draft)</button>
+      <button class="gold" id="btnCompilePush">Compile &amp; Push</button>
+    </div>
+  </div>
+</div>
+
+<!-- Move Selected Entries Modal (Mobile-Friendly) -->
+<div class="modal-bg" id="moveEntriesModal">
+  <div class="modal">
+    <h2 id="moveEntriesTitle">Move Selected Entries</h2>
+    <div class="field">
+      <label>Choose destination category:</label>
+      <select id="moveEntriesTarget"></select>
+    </div>
+    <div class="modal-actions">
+      <button onclick="closeModal('moveEntriesModal')">Cancel</button>
+      <button class="gold" id="btnMoveEntriesConfirm">Move Entries</button>
+    </div>
+  </div>
+</div>
+
+<!-- Category Create / Edit / Reorder / Merge / Delete Modal -->
 <div class="modal-bg" id="catModal">
   <div class="modal">
     <h2 id="catModalTitle">Manage Category</h2>
@@ -518,27 +634,40 @@
       <input type="text" id="cName" placeholder="e.g. 110 - Physics">
     </div>
     <div class="field">
-      <label>Parent Category (for nesting categories inside categories):</label>
+      <label>Parent Category (nest inside any category, or Root):</label>
       <select id="cParent"></select>
     </div>
 
-    <div id="cEditExtras" style="display:none;flex-direction:column;gap:10px;border-top:1px solid var(--gold-dim);padding-top:10px">
+    <div id="cEditExtras" class="modal-section" style="display:none">
       <div class="field">
-        <label>Move ALL entries in this category to:</label>
-        <div style="display:flex;gap:6px">
-          <select id="cMoveTarget" style="flex:1"></select>
-          <button id="btnCatMoveAll">Move All</button>
+        <label>Hierarchical Order &amp; Nesting:</label>
+        <div class="inline-row">
+          <button type="button" id="btnCatUp">↑ Move Up</button>
+          <button type="button" id="btnCatDown">↓ Move Down</button>
+          <button type="button" id="btnCatIndent">→ Indent (Sub)</button>
+          <button type="button" id="btnCatOutdent">← Outdent (Up)</button>
         </div>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--gold-dim);padding-top:10px">
-        <span style="font-size:0.78rem;color:var(--muted)">Deleting moves entries to the target above &amp; promotes sub-categories up one level.</span>
-        <button class="danger" id="btnCatDelete">Delete Category</button>
+
+      <div class="field modal-section">
+        <label>Move Entries OR Merge Whole Category Into:</label>
+        <select id="cMoveTarget"></select>
+        <div class="inline-row">
+          <button type="button" id="btnCatMoveAll">Move All Entries Only</button>
+          <button type="button" class="gold" id="btnCatMerge">Merge Category &amp; Delete This</button>
+        </div>
+        <span class="hint"><b>Merge</b> moves all entries AND sub-categories into the target above, then deletes this category.</span>
+      </div>
+
+      <div class="modal-section" style="flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap">
+        <span class="hint" style="flex:1">Delete moves direct entries to the target above &amp; lifts sub-categories up one level.</span>
+        <button type="button" class="danger" id="btnCatDelete">Delete Category</button>
       </div>
     </div>
 
     <div class="modal-actions">
       <button onclick="closeModal('catModal')">Cancel</button>
-      <button class="gold" id="btnCatSave">Save Category</button>
+      <button class="gold" id="btnCatSave">Save Name / Parent</button>
     </div>
   </div>
 </div>
@@ -554,26 +683,26 @@ const LOCAL_FETCH = "collections_data.json";
 let DATA = { version: 1, updated: "", categories: [], entries: [] };
 let fileSha = null;
 const ui = {
-  selectedCat: "ALL", // "ALL" or category id
+  selectedCat: "ALL",
   expanded: new Set(),
   page: 1,
   activeTag: "",
   admin: false,
   token: "",
   dirtyCount: 0,
-  selectedEntries: new Set(),
+  selectedEntries: [], // ordered array for selection-order compiling
   lastClickedIdx: null,
   filteredEntries: [],
   undoStack: [],
   editingEntryId: null,
   editingCatId: null,
-  dragMode: null, // "entries" | "category"
+  dragMode: null,
   dragCatId: null,
 };
 
 const $ = id => document.getElementById(id);
 
-// === CRASH-PROOF UTF-8 BASE64 ENCODERS ===
+// === UTF-8 SAFE BASE64 ===
 function utoa(str) {
   const bytes = new TextEncoder().encode(str);
   let binary = "";
@@ -609,11 +738,13 @@ function toast(msg) {
   t.textContent = msg;
   t.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
 }
 
-function setUplinkStatus(msg) {
-  $("uplinkStatus").textContent = msg;
+function setUplinkStatus(msg, isErr = false) {
+  const el = $("uplinkStatus");
+  el.textContent = msg;
+  el.classList.toggle("err", isErr);
 }
 
 function logConsole(msg, clear = false) {
@@ -628,10 +759,13 @@ function uid(prefix) {
   return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
 }
 
+function isSelected(id) { return ui.selectedEntries.includes(id); }
+function addSelected(id) { if (!ui.selectedEntries.includes(id)) ui.selectedEntries.push(id); }
+function removeSelected(id) { ui.selectedEntries = ui.selectedEntries.filter(x => x !== id); }
+function clearSelected() { ui.selectedEntries = []; ui.lastClickedIdx = null; updateSelectionUI(); }
+
 // === TREE HELPERS ===
-function getCat(id) {
-  return DATA.categories.find(c => c.id === id) || null;
-}
+function getCat(id) { return DATA.categories.find(c => c.id === id) || null; }
 
 function getChildren(parentId) {
   return DATA.categories
@@ -655,8 +789,7 @@ function getDescendantIds(catId) {
 }
 
 function isDescendant(ancestorId, possibleChildId) {
-  if (!possibleChildId) return false;
-  return getDescendantIds(ancestorId).has(possibleChildId);
+  return Boolean(possibleChildId) && getDescendantIds(ancestorId).has(possibleChildId);
 }
 
 function getAncestors(catId) {
@@ -699,7 +832,7 @@ function getIndentedCategoryOptions(excludeIds = new Set()) {
   return out;
 }
 
-// === UNDO & DIRTY TRACKING ===
+// === UNDO & DIRTY STATE ===
 function pushUndo() {
   ui.undoStack.push(JSON.stringify(DATA));
   if (ui.undoStack.length > 25) ui.undoStack.shift();
@@ -711,13 +844,16 @@ function markDirty(n = 1) {
   const b = $("unsavedBadge");
   b.textContent = ui.dirtyCount;
   b.classList.toggle("show", ui.dirtyCount > 0);
-  setUplinkStatus(`UNLOCKED — ${ui.dirtyCount} unsaved local edit(s)`);
+  setUplinkStatus(
+    ui.token
+      ? `UNLOCKED — ${ui.dirtyCount} unsaved edit(s). Click "Push to GitHub" when ready.`
+      : `OFFLINE EDIT MODE — ${ui.dirtyCount} local edit(s). Click "Backup JSON" to save file, or unlock GitHub to push.`
+  );
 }
 
 function clearDirty() {
   ui.dirtyCount = 0;
   $("unsavedBadge").classList.remove("show");
-  if (ui.admin) setUplinkStatus("UNLOCKED — Synced with GitHub");
 }
 
 function doUndo() {
@@ -725,28 +861,50 @@ function doUndo() {
   DATA = JSON.parse(ui.undoStack.pop());
   $("btnUndo").disabled = ui.undoStack.length === 0;
   markDirty(1);
-  ui.selectedEntries.clear();
+  clearSelected();
   renderAll();
   toast("Undid last change");
 }
 
-// === GITHUB API (WITH HEAVY-DUTY BLOB FALLBACK) ===
+// === GITHUB API (BEARER AUTH + BLOB FALLBACK) ===
+function ghHeaders(token, withJson = false) {
+  const h = {
+    "Authorization": `Bearer ${token}`,
+    "Accept": "application/vnd.github+json",
+  };
+  if (withJson) h["Content-Type"] = "application/json";
+  return h;
+}
+
+async function verifyToken(token) {
+  const res = await fetch("https://api.github.com/user", { headers: ghHeaders(token) });
+  if (res.status === 401) {
+    throw new Error(
+      "401 Unauthorized — GitHub rejected this token (expired, revoked, or mistyped). Create a fresh Classic token (repo scope) or Fine-grained token (Contents: Read & Write) at github.com/settings/tokens."
+    );
+  }
+  if (!res.ok) throw new Error(`GitHub auth check failed (${res.status})`);
+  return await res.json();
+}
+
 async function getFileSafely(token, path) {
   const res = await fetch(
     `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/${path}?t=${Date.now()}`,
-    { headers: { "Authorization": `token ${token}` } }
+    { headers: ghHeaders(token) }
   );
   if (res.status === 404) return { text: null, sha: null };
+  if (res.status === 401) throw new Error("401 Unauthorized reading repo file.");
+  if (res.status === 403) throw new Error("403 Forbidden — Token lacks Contents permission for this repo.");
   if (!res.ok) throw new Error(`GitHub read error (${res.status}) for ${path}`);
-  const fileData = await res.json();
 
+  const fileData = await res.json();
   let text = "";
   if (fileData.content && fileData.content.trim() !== "") {
     text = atou(fileData.content);
   } else {
     const blobRes = await fetch(
       `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/git/blobs/${fileData.sha}`,
-      { headers: { "Authorization": `token ${token}` } }
+      { headers: ghHeaders(token) }
     );
     if (!blobRes.ok) throw new Error(`Blob read error (${blobRes.status})`);
     const blobData = await blobRes.json();
@@ -756,13 +914,14 @@ async function getFileSafely(token, path) {
 }
 
 async function pushDataToGitHub(commitMsg = "Collections Uplink: Updated archive") {
-  if (!ui.token) throw new Error("No GitHub token unlocked.");
+  if (!ui.token) {
+    throw new Error("Offline Edit Mode active — paste a valid GitHub token and click Unlock GitHub first, or use Backup JSON.");
+  }
   setUplinkStatus("UPLINKING — Fetching latest SHA...");
 
-  // Always check current SHA before writing to avoid 409 conflicts
   const metaRes = await fetch(
     `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/${DATA_PATH}?t=${Date.now()}`,
-    { headers: { "Authorization": `token ${ui.token}` } }
+    { headers: ghHeaders(ui.token) }
   );
   let latestSha = fileSha;
   if (metaRes.ok) {
@@ -770,6 +929,8 @@ async function pushDataToGitHub(commitMsg = "Collections Uplink: Updated archive
     latestSha = m.sha;
   } else if (metaRes.status === 404) {
     latestSha = null;
+  } else if (metaRes.status === 401) {
+    throw new Error("401 Unauthorized — Token expired or invalid.");
   }
 
   DATA.updated = new Date().toISOString();
@@ -783,21 +944,233 @@ async function pushDataToGitHub(commitMsg = "Collections Uplink: Updated archive
     `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/${DATA_PATH}`,
     {
       method: "PUT",
-      headers: {
-        "Authorization": `token ${ui.token}`,
-        "Content-Type": "application/json",
-      },
+      headers: ghHeaders(ui.token, true),
       body: JSON.stringify(body),
     }
   );
   if (!putRes.ok) {
     const errText = await putRes.text();
-    throw new Error(`GitHub rejected write (${putRes.status}): ${errText.slice(0, 140)}`);
+    throw new Error(`GitHub write rejected (${putRes.status}): ${errText.slice(0, 160)}`);
   }
   const out = await putRes.json();
   fileSha = out.content ? out.content.sha : null;
   clearDirty();
-  toast("Pushed to GitHub! Live site updates in ~30–60s.");
+  setUplinkStatus("UPLINK COMPLETE — Synced with GitHub (live site refreshes in ~30–60s).");
+  toast("Pushed to GitHub!");
+}
+
+// === CATEGORY HIERARCHY MUTATIONS ===
+function moveCategorySibling(catId, dir) {
+  const cat = getCat(catId);
+  if (!cat) return;
+  const sibs = getChildren(cat.parentId || null);
+  const idx = sibs.findIndex(c => c.id === catId);
+  const swapIdx = idx + dir;
+  if (swapIdx < 0 || swapIdx >= sibs.length) return;
+  pushUndo();
+  const freshSibs = getChildren(cat.parentId || null);
+  freshSibs.forEach((c, i) => { c.order = (i + 1) * 10; });
+  const tmp = freshSibs[idx].order;
+  freshSibs[idx].order = freshSibs[swapIdx].order;
+  freshSibs[swapIdx].order = tmp;
+  markDirty(1);
+  renderAll();
+}
+
+function indentCategory(catId) {
+  const cat = getCat(catId);
+  if (!cat) return;
+  const sibs = getChildren(cat.parentId || null);
+  const idx = sibs.findIndex(c => c.id === catId);
+  if (idx <= 0) { toast("No sibling above to nest under."); return; }
+  const newParent = sibs[idx - 1];
+  pushUndo();
+  cat.parentId = newParent.id;
+  cat.order = (getChildren(newParent.id).length + 1) * 10;
+  ui.expanded.add(newParent.id);
+  markDirty(1);
+  renderAll();
+  toast(`Nested "${cat.name}" under "${newParent.name}"`);
+}
+
+function outdentCategory(catId) {
+  const cat = getCat(catId);
+  if (!cat || !cat.parentId) { toast("Already at root level."); return; }
+  const parent = getCat(cat.parentId);
+  pushUndo();
+  cat.parentId = parent ? (parent.parentId || null) : null;
+  cat.order = ((parent && parent.order) ? parent.order : 50) + 5;
+  markDirty(1);
+  renderAll();
+  toast(`Moved "${cat.name}" up one level`);
+}
+
+function reparentCategory(catId, newParentId) {
+  if (catId === newParentId) return;
+  if (newParentId && isDescendant(catId, newParentId)) {
+    toast("Cannot nest a category inside its own sub-category.");
+    return;
+  }
+  const cat = getCat(catId);
+  if (!cat || (cat.parentId || null) === (newParentId || null)) return;
+  pushUndo();
+  cat.parentId = newParentId || null;
+  if (newParentId) ui.expanded.add(newParentId);
+  markDirty(1);
+  renderAll();
+  toast(`Moved "${cat.name}" → ${newParentId ? getCat(newParentId).name : "Root"}`);
+}
+
+function mergeCategoryInto(sourceId, targetId) {
+  if (!targetId || sourceId === targetId) return;
+  if (isDescendant(sourceId, targetId)) {
+    toast("Cannot merge a category into its own sub-category.");
+    return;
+  }
+  const src = getCat(sourceId);
+  const dst = getCat(targetId);
+  if (!src || !dst) return;
+  if (!confirm(`Merge "${src.name}" (all its entries AND sub-categories) into "${dst.name}" and delete "${src.name}"?`)) return;
+
+  pushUndo();
+  let movedEntries = 0;
+  for (const e of DATA.entries) {
+    if (e.cat === sourceId) { e.cat = targetId; movedEntries++; }
+  }
+  for (const ch of DATA.categories) {
+    if (ch.parentId === sourceId) ch.parentId = targetId;
+  }
+  DATA.categories = DATA.categories.filter(c => c.id !== sourceId);
+  if (ui.selectedCat === sourceId) ui.selectedCat = targetId;
+  ui.expanded.add(targetId);
+  markDirty(1);
+  closeModal("catModal");
+  renderAll();
+  toast(`Merged "${src.name}" → "${dst.name}" (${movedEntries} entries)`);
+}
+
+// === ENTRY MUTATIONS ===
+function moveEntriesToCategory(entryIds, targetCatId) {
+  if (!entryIds.length || !getCat(targetCatId)) return;
+  pushUndo();
+  const idSet = new Set(entryIds);
+  for (const e of DATA.entries) {
+    if (idSet.has(e.id)) e.cat = targetCatId;
+  }
+  clearSelected();
+  markDirty(entryIds.length);
+  renderAll();
+  toast(`Moved ${entryIds.length} entry(s) → ${getCat(targetCatId).name}`);
+}
+
+function deleteEntries(entryIds) {
+  if (!entryIds.length) return;
+  if (!confirm(`Delete ${entryIds.length} selected entry(s)? (Undoable with Undo / Ctrl+Z)`)) return;
+  pushUndo();
+  const idSet = new Set(entryIds);
+  DATA.entries = DATA.entries.filter(e => !idSet.has(e.id));
+  clearSelected();
+  markDirty(entryIds.length);
+  renderAll();
+  toast(`Deleted ${entryIds.length} entry(s)`);
+}
+
+// === COMPILE / MERGE ENTRIES ===
+function getCompileOrderedEntries() {
+  const map = new Map(DATA.entries.map(e => [e.id, e]));
+  const list = ui.selectedEntries.map(id => map.get(id)).filter(Boolean);
+  const mode = $("compOrder").value;
+  if (mode === "oldest") {
+    list.sort((a, b) => (a.d || "").localeCompare(b.d || "") || a.id.localeCompare(b.id));
+  } else if (mode === "newest") {
+    list.sort((a, b) => (b.d || "").localeCompare(a.d || "") || b.id.localeCompare(a.id));
+  }
+  return list;
+}
+
+function refreshCompilePreview() {
+  const list = getCompileOrderedEntries();
+  const sepVal = $("compSep").value;
+  const sep = sepVal === "newline" ? "\n" : sepVal === "hr" ? "\n\n---\n\n" : "\n\n";
+  // Preserve every internal line break inside each entry
+  $("compPreview").value = list.map(e => (e.t || "").replace(/\r\n/g, "\n").trim()).filter(Boolean).join(sep);
+}
+
+function openCompileModal() {
+  if (ui.selectedEntries.length < 2) {
+    toast("Select at least 2 entries to compile/merge.");
+    return;
+  }
+  const list = getCompileOrderedEntries();
+  $("compileTitle").textContent = `Compile / Merge ${list.length} Entries`;
+
+  const opts = getIndentedCategoryOptions();
+  $("compCategory").innerHTML = opts.map(o => `<option value="${o.id}">${escapeHtml(o.label)}</option>`).join("");
+  if (list[0] && getCat(list[0].cat)) $("compCategory").value = list[0].cat;
+
+  // Auto-detect media type
+  const hasVid = list.some(e => e.ty === "Video");
+  const hasLink = list.some(e => e.ty === "Link" || /https?:\/\//i.test(e.t || ""));
+  $("compType").value = hasVid ? "Video" : hasLink ? "Link" : "Text";
+
+  // Deduplicated merged tags
+  const tagSet = new Set();
+  list.forEach(e => (e.tg || []).forEach(t => tagSet.add(t)));
+  $("compTags").value = [...tagSet].join(", ");
+
+  refreshCompilePreview();
+  $("btnCompilePush").style.display = ui.token ? "inline-block" : "none";
+  $("compileModal").classList.add("open");
+}
+
+async function executeCompile(pushNow) {
+  const list = getCompileOrderedEntries();
+  const combinedText = $("compPreview").value.trim();
+  const targetCat = $("compCategory").value;
+  const ty = $("compType").value;
+  const tg = $("compTags").value.split(",").map(t => t.trim().toLowerCase()).filter(Boolean);
+  if (!combinedText || !targetCat) { toast("Content and category required."); return; }
+
+  pushUndo();
+  const idSet = new Set(list.map(e => e.id));
+  const firstIdx = DATA.entries.findIndex(e => idSet.has(e.id));
+
+  // Keep earliest date & shared author/channel if present
+  const dates = list.map(e => e.d).filter(Boolean).sort();
+  const authors = [...new Set(list.map(e => e.a).filter(Boolean))];
+  const channels = [...new Set(list.map(e => e.ch).filter(Boolean))];
+
+  const compiled = {
+    id: uid("e"),
+    cat: targetCat,
+    ty,
+    tg,
+    t: combinedText,
+    d: dates[0] || new Date().toISOString().slice(0, 10),
+  };
+  if (authors.length === 1) compiled.a = authors[0];
+  else if (authors.length > 1) compiled.a = authors.slice(0, 3).join(", ");
+  if (channels.length === 1) compiled.ch = channels[0];
+
+  const remaining = DATA.entries.filter(e => !idSet.has(e.id));
+  const insertAt = Math.max(0, Math.min(firstIdx, remaining.length));
+  remaining.splice(insertAt, 0, compiled);
+  DATA.entries = remaining;
+
+  clearSelected();
+  markDirty(1);
+  closeModal("compileModal");
+  renderAll();
+  toast(`Compiled ${list.length} entries into 1!`);
+
+  if (pushNow) {
+    try {
+      await pushDataToGitHub(`Collections Uplink: Compiled ${list.length} entries`);
+    } catch (err) {
+      setUplinkStatus("PUSH ERROR: " + err.message, true);
+      toast("Compiled locally, but GitHub push failed.");
+    }
+  }
 }
 
 // === RENDERING: TREE SIDEBAR ===
@@ -809,7 +1182,6 @@ function renderTree() {
   const rootUl = document.createElement("ul");
   rootUl.className = "tree-ul root";
 
-  // "All Collections" root node
   const allLi = document.createElement("li");
   allLi.className = "tree-li";
   const allNode = document.createElement("div");
@@ -820,23 +1192,20 @@ function renderTree() {
     <span class="node-count">${DATA.entries.length.toLocaleString()}</span>
   `;
   allNode.onclick = () => selectCategory("ALL");
-  // Dropping a category onto "All Collections" makes it a root category
   allNode.addEventListener("dragover", e => {
     if (ui.admin && ui.dragMode === "category") { e.preventDefault(); allNode.classList.add("drag-over"); }
   });
   allNode.addEventListener("dragleave", () => allNode.classList.remove("drag-over"));
   allNode.addEventListener("drop", e => {
     e.preventDefault(); allNode.classList.remove("drag-over");
-    if (ui.admin && ui.dragMode === "category" && ui.dragCatId) {
-      reparentCategory(ui.dragCatId, null);
-    }
+    if (ui.admin && ui.dragMode === "category" && ui.dragCatId) reparentCategory(ui.dragCatId, null);
   });
   allLi.appendChild(allNode);
   rootUl.appendChild(allLi);
 
   function buildBranch(parentId, parentUl) {
     const kids = getChildren(parentId);
-    for (const cat of kids) {
+    kids.forEach((cat, idx) => {
       const subKids = getChildren(cat.id);
       const hasKids = subKids.length > 0;
       const isExp = ui.expanded.has(cat.id);
@@ -852,8 +1221,10 @@ function renderTree() {
         <span class="node-label" title="${escapeHtml(cat.name)}">${escapeHtml(cat.name)}</span>
         <span class="node-admin-btns">
           <button class="node-send-btn" title="Move selected entries here">→</button>
+          <button class="btn-up" title="Move up" ${idx === 0 ? "disabled" : ""}>↑</button>
+          <button class="btn-dn" title="Move down" ${idx === kids.length - 1 ? "disabled" : ""}>↓</button>
           <button class="btn-sub" title="Add sub-category">+</button>
-          <button class="btn-ed" title="Edit / Move / Delete">✎</button>
+          <button class="btn-ed" title="Edit / Reorder / Merge / Delete">✎</button>
         </span>
         <span class="node-count">${(total[cat.id] || 0).toLocaleString()}</span>
       `;
@@ -865,23 +1236,17 @@ function renderTree() {
         else ui.expanded.add(cat.id);
         renderTree();
       };
-
       node.onclick = () => selectCategory(cat.id);
 
       node.querySelector(".node-send-btn").onclick = e => {
         e.stopPropagation();
         moveEntriesToCategory([...ui.selectedEntries], cat.id);
       };
-      node.querySelector(".btn-sub").onclick = e => {
-        e.stopPropagation();
-        openCatModal(null, cat.id);
-      };
-      node.querySelector(".btn-ed").onclick = e => {
-        e.stopPropagation();
-        openCatModal(cat.id);
-      };
+      node.querySelector(".btn-up").onclick = e => { e.stopPropagation(); moveCategorySibling(cat.id, -1); };
+      node.querySelector(".btn-dn").onclick = e => { e.stopPropagation(); moveCategorySibling(cat.id, 1); };
+      node.querySelector(".btn-sub").onclick = e => { e.stopPropagation(); openCatModal(null, cat.id); };
+      node.querySelector(".btn-ed").onclick = e => { e.stopPropagation(); openCatModal(cat.id); };
 
-      // Drag category to nest under another category
       node.addEventListener("dragstart", e => {
         if (!ui.admin) return;
         ui.dragMode = "category";
@@ -891,7 +1256,6 @@ function renderTree() {
       });
       node.addEventListener("dragend", endDrag);
 
-      // Drop entries OR another category onto this node
       node.addEventListener("dragover", e => {
         if (!ui.admin) return;
         e.preventDefault();
@@ -904,13 +1268,12 @@ function renderTree() {
         if (!ui.admin) return;
         if (ui.dragMode === "category" && ui.dragCatId) {
           reparentCategory(ui.dragCatId, cat.id);
-        } else if (ui.dragMode === "entries" && ui.selectedEntries.size) {
+        } else if (ui.dragMode === "entries" && ui.selectedEntries.length) {
           moveEntriesToCategory([...ui.selectedEntries], cat.id);
         }
       });
 
       li.appendChild(node);
-
       if (hasKids && isExp) {
         const subUl = document.createElement("ul");
         subUl.className = "tree-ul";
@@ -918,14 +1281,14 @@ function renderTree() {
         li.appendChild(subUl);
       }
       parentUl.appendChild(li);
-    }
+    });
   }
 
   buildBranch(null, rootUl);
   container.appendChild(rootUl);
 }
 
-// === RENDERING: VISUAL DIAGRAM MAP ===
+// === RENDERING: VISUAL DIAGRAM ===
 function renderDiagram() {
   if (!$("diagramPanel").classList.contains("open")) return;
   const { total } = getRecursiveCounts();
@@ -956,13 +1319,13 @@ function renderBreadcrumbs() {
   const el = $("breadcrumbs");
   if (ui.selectedCat === "ALL") {
     el.innerHTML = "All Collections";
-    $("btnMoveAllBranch").style.display = "none";
+    $("btnManageBranch").style.display = "none";
     return;
   }
   const chain = getAncestors(ui.selectedCat);
   el.innerHTML = `<a onclick="selectCategory('ALL')">All</a>` +
     chain.map(c => `<span class="sep">/</span><a onclick="selectCategory('${c.id}')">${escapeHtml(c.name)}</a>`).join("");
-  $("btnMoveAllBranch").style.display = ui.admin ? "inline-flex" : "none";
+  $("btnManageBranch").style.display = ui.admin ? "inline-flex" : "none";
 }
 
 function computeFilteredEntries() {
@@ -1022,21 +1385,22 @@ function renderEntries() {
 
   listEl.innerHTML = slice.map((e, idx) => {
     const cat = getCat(e.cat);
+    const sel = isSelected(e.id);
     const tagsHtml = (e.tg || []).map(t =>
       `<span class="db-tag" onclick="event.stopPropagation();setTagFilter('${escapeHtml(t)}')">#${escapeHtml(t)}</span>`
     ).join("");
     const metaExtra = [e.a, e.ch ? "#" + e.ch : "", e.d].filter(Boolean).join(" • ");
     return `
-      <article class="db-item ${ui.selectedEntries.has(e.id) ? "selected" : ""}"
-               data-id="${e.id}" data-idx="${idx}" draggable="${ui.admin}">
+      <article class="db-item ${sel ? "selected" : ""}" data-id="${e.id}" data-idx="${idx}" draggable="${ui.admin}">
         <div class="db-item-meta">
+          <input type="checkbox" class="entry-chk" ${sel ? "checked" : ""} aria-label="Select entry">
           <span class="db-type-badge">${escapeHtml(e.ty || "Text")}</span>
           ${cat ? `<span class="db-cat-badge" onclick="event.stopPropagation();selectCategory('${cat.id}')">${escapeHtml(cat.name)}</span>` : ""}
           ${tagsHtml}
           ${metaExtra ? `<span>${escapeHtml(metaExtra)}</span>` : ""}
           <span class="item-actions">
-            <button onclick="event.stopPropagation();openEntryModal('${e.id}')">Edit</button>
-            <button class="danger" onclick="event.stopPropagation();deleteEntry('${e.id}')">Del</button>
+            <button type="button" onclick="event.stopPropagation();openEntryModal('${e.id}')">Edit</button>
+            <button type="button" class="danger" onclick="event.stopPropagation();deleteEntries(['${e.id}'])">Del</button>
           </span>
         </div>
         <div class="db-item-content">${linkify(escapeHtml(e.t))}</div>
@@ -1047,6 +1411,15 @@ function renderEntries() {
   listEl.querySelectorAll(".db-item").forEach(el => {
     const id = el.dataset.id;
     const idx = Number(el.dataset.idx);
+    const chk = el.querySelector(".entry-chk");
+
+    chk.addEventListener("click", ev => {
+      ev.stopPropagation();
+      if (chk.checked) addSelected(id);
+      else removeSelected(id);
+      ui.lastClickedIdx = idx;
+      updateSelectionUI();
+    });
 
     el.addEventListener("mousedown", ev => {
       if (ui.admin && ev.shiftKey) ev.preventDefault();
@@ -1057,13 +1430,13 @@ function renderEntries() {
       if (ev.shiftKey && ui.lastClickedIdx !== null) {
         const a = Math.min(ui.lastClickedIdx, idx);
         const b = Math.max(ui.lastClickedIdx, idx);
-        for (let i = a; i <= b; i++) ui.selectedEntries.add(slice[i].id);
+        for (let i = a; i <= b; i++) addSelected(slice[i].id);
       } else if (ev.ctrlKey || ev.metaKey) {
-        if (ui.selectedEntries.has(id)) ui.selectedEntries.delete(id);
-        else ui.selectedEntries.add(id);
+        if (isSelected(id)) removeSelected(id);
+        else addSelected(id);
       } else {
-        if (ui.selectedEntries.size === 1 && ui.selectedEntries.has(id)) ui.selectedEntries.clear();
-        else { ui.selectedEntries.clear(); ui.selectedEntries.add(id); }
+        if (isSelected(id)) removeSelected(id);
+        else addSelected(id);
       }
       ui.lastClickedIdx = idx;
       updateSelectionUI();
@@ -1071,9 +1444,8 @@ function renderEntries() {
 
     el.addEventListener("dragstart", ev => {
       if (!ui.admin) return;
-      if (!ui.selectedEntries.has(id)) {
-        ui.selectedEntries.clear();
-        ui.selectedEntries.add(id);
+      if (!isSelected(id)) {
+        ui.selectedEntries = [id];
         updateSelectionUI();
       }
       ui.dragMode = "entries";
@@ -1095,11 +1467,15 @@ function endDrag() {
 
 function updateSelectionUI() {
   document.querySelectorAll(".db-item").forEach(el => {
-    el.classList.toggle("selected", ui.selectedEntries.has(el.dataset.id));
+    const sel = isSelected(el.dataset.id);
+    el.classList.toggle("selected", sel);
+    const chk = el.querySelector(".entry-chk");
+    if (chk) chk.checked = sel;
   });
-  const n = ui.selectedEntries.size;
-  $("selInfo").textContent = n ? `${n} selected (drag onto tree or click →)` : "";
+  const n = ui.selectedEntries.length;
   document.body.classList.toggle("has-selection", n > 0);
+  $("selCountPill").textContent = `${n} selected`;
+  $("btnCompileSelected").disabled = n < 2;
 }
 
 function renderAll() {
@@ -1109,14 +1485,19 @@ function renderAll() {
   renderDiagram();
 }
 
+function closeMobileDrawer() {
+  $("treePane").classList.remove("mobile-open");
+  $("drawerBackdrop").classList.remove("open");
+}
+
 function selectCategory(catId) {
   ui.selectedCat = catId;
   ui.page = 1;
-  ui.selectedEntries.clear();
+  clearSelected();
   if (catId !== "ALL") {
     for (const anc of getAncestors(catId)) ui.expanded.add(anc.id);
   }
-  $("treePane").classList.remove("mobile-open");
+  closeMobileDrawer();
   renderAll();
 }
 
@@ -1128,47 +1509,7 @@ function setTagFilter(tag) {
   renderEntries();
 }
 
-// === ADMIN MUTATIONS ===
-function moveEntriesToCategory(entryIds, targetCatId) {
-  if (!entryIds.length || !getCat(targetCatId)) return;
-  pushUndo();
-  const idSet = new Set(entryIds);
-  for (const e of DATA.entries) {
-    if (idSet.has(e.id)) e.cat = targetCatId;
-  }
-  ui.selectedEntries.clear();
-  markDirty(entryIds.length);
-  renderAll();
-  toast(`Moved ${entryIds.length} entry(s) → ${getCat(targetCatId).name}`);
-}
-
-function reparentCategory(catId, newParentId) {
-  if (catId === newParentId) return;
-  if (newParentId && isDescendant(catId, newParentId)) {
-    toast("Cannot move a category inside its own sub-category.");
-    return;
-  }
-  const cat = getCat(catId);
-  if (!cat || (cat.parentId || null) === (newParentId || null)) return;
-  pushUndo();
-  cat.parentId = newParentId || null;
-  if (newParentId) ui.expanded.add(newParentId);
-  markDirty(1);
-  renderAll();
-  toast(`Moved "${cat.name}" → ${newParentId ? getCat(newParentId).name : "Root"}`);
-}
-
-function deleteEntry(entryId) {
-  if (!confirm("Delete this entry?")) return;
-  pushUndo();
-  DATA.entries = DATA.entries.filter(e => e.id !== entryId);
-  ui.selectedEntries.delete(entryId);
-  markDirty(1);
-  renderAll();
-  toast("Entry deleted (draft)");
-}
-
-// === MODALS: INJECT / EDIT ENTRY ===
+// === MODALS ===
 function closeModal(id) { $(id).classList.remove("open"); }
 
 function openEntryModal(entryId = null) {
@@ -1194,6 +1535,7 @@ function openEntryModal(entryId = null) {
     $("eTags").value = "";
     $("eContent").value = "";
   }
+  $("btnEntryPush").style.display = ui.token ? "inline-block" : "none";
   $("entryModal").classList.add("open");
   $("eContent").focus();
 }
@@ -1223,18 +1565,17 @@ async function saveEntryFromModal(pushNow) {
     try {
       logConsole(">> Initiating Uplink...", true);
       await pushDataToGitHub(ui.editingEntryId ? "Admin UI: Edited entry" : `Admin UI: Added entry to ${getCat(cat)?.name || cat}`);
-      logConsole(">> UPLINK COMPLETE! Saved to index/collections_data.json.");
-      setTimeout(() => closeModal("entryModal"), 700);
+      logConsole(">> UPLINK COMPLETE!");
+      setTimeout(() => closeModal("entryModal"), 600);
     } catch (err) {
       logConsole(">> ERROR: " + err.message);
     }
   } else {
     closeModal("entryModal");
-    toast("Saved to draft (click Push to GitHub when ready)");
+    toast("Saved to draft");
   }
 }
 
-// === MODALS: CATEGORY MANAGEMENT ===
 function openCatModal(catId = null, defaultParentId = null) {
   ui.editingCatId = catId;
   const exclude = catId ? getDescendantIds(catId) : new Set();
@@ -1245,11 +1586,11 @@ function openCatModal(catId = null, defaultParentId = null) {
 
   if (catId) {
     const c = getCat(catId);
-    $("catModalTitle").textContent = "Manage Category";
+    $("catModalTitle").textContent = `Manage: ${c.name}`;
     $("cName").value = c.name;
     $("cParent").value = c.parentId || "";
     $("cEditExtras").style.display = "flex";
-    const moveOpts = getIndentedCategoryOptions(new Set([catId]));
+    const moveOpts = getIndentedCategoryOptions(exclude);
     $("cMoveTarget").innerHTML = moveOpts.map(o => `<option value="${o.id}">${escapeHtml(o.label)}</option>`).join("");
   } else {
     $("catModalTitle").textContent = defaultParentId ? `New Sub-Category under "${getCat(defaultParentId)?.name}"` : "New Root Category";
@@ -1261,8 +1602,22 @@ function openCatModal(catId = null, defaultParentId = null) {
   $("cName").focus();
 }
 
+function openMoveEntriesModal() {
+  if (!ui.selectedEntries.length) return;
+  const opts = getIndentedCategoryOptions();
+  $("moveEntriesTitle").textContent = `Move ${ui.selectedEntries.length} Selected Entry(s)`;
+  $("moveEntriesTarget").innerHTML = opts.map(o => `<option value="${o.id}">${escapeHtml(o.label)}</option>`).join("");
+  $("moveEntriesModal").classList.add("open");
+}
+
 // === EVENT WIRING ===
-$("btnToggleMobileTree").onclick = () => $("treePane").classList.toggle("mobile-open");
+$("btnToggleMobileTree").onclick = () => {
+  $("treePane").classList.add("mobile-open");
+  $("drawerBackdrop").classList.add("open");
+};
+$("btnCloseMobileTree").onclick = closeMobileDrawer;
+$("drawerBackdrop").onclick = closeMobileDrawer;
+
 $("btnToggleDiagram").onclick = () => { $("diagramPanel").classList.toggle("open"); renderDiagram(); };
 $("btnUplinkToggle").onclick = () => $("uplinkBar").classList.toggle("open");
 $("btnQuickInject").onclick = () => openEntryModal(null);
@@ -1272,11 +1627,14 @@ $("btnExpandAll").onclick = () => { DATA.categories.forEach(c => ui.expanded.add
 $("btnCollapseAll").onclick = () => { ui.expanded.clear(); renderTree(); };
 
 $("btnUnlock").onclick = async () => {
-  const tok = $("ghToken").value.trim();
-  if (!tok) { toast("Paste your ghp_ token first."); return; }
-  setUplinkStatus("VERIFYING TOKEN & LOADING LATEST DATA FROM GITHUB...");
+  const tok = $("ghToken").value.replace(/[\s'"]/g, "");
+  if (!tok) { toast("Paste your GitHub token first (or click Offline Edit)."); return; }
+  setUplinkStatus("VERIFYING TOKEN WITH GITHUB...");
   try {
+    const user = await verifyToken(tok);
+    setUplinkStatus(`Authenticated as @${user.login}. Loading latest archive...`);
     const remote = await getFileSafely(tok, DATA_PATH);
+
     ui.token = tok;
     ui.admin = true;
     document.body.classList.add("admin-unlocked");
@@ -1288,19 +1646,27 @@ $("btnUnlock").onclick = async () => {
       fileSha = remote.sha;
     }
     clearDirty();
-    setUplinkStatus("UNLOCKED — Master Uplink Online");
+    setUplinkStatus(`UNLOCKED as @${user.login} — Full Edit, Compile & GitHub Push Ready.`);
     renderAll();
-    toast("Master Uplink Unlocked");
+    toast(`Unlocked as @${user.login}`);
   } catch (err) {
-    setUplinkStatus("ERROR: " + err.message);
-    toast("Unlock failed: " + err.message);
+    setUplinkStatus("ERROR: " + err.message, true);
+    toast("GitHub unlock failed — see Uplink bar");
   }
+};
+
+$("btnUnlockOffline").onclick = () => {
+  ui.admin = true;
+  document.body.classList.add("admin-unlocked");
+  setUplinkStatus("OFFLINE EDIT MODE — Edit, Compile & Reorder freely. Use 'Backup JSON' to save or unlock GitHub to push.");
+  renderAll();
+  toast("Offline Edit Mode enabled");
 };
 
 $("btnLock").onclick = () => {
   ui.admin = false;
   ui.token = "";
-  ui.selectedEntries.clear();
+  clearSelected();
   document.body.classList.remove("admin-unlocked", "has-selection");
   setUplinkStatus("LOCKED — Read-Only Mode");
   renderAll();
@@ -1311,13 +1677,14 @@ $("btnPushGitHub").onclick = async () => {
   try {
     await pushDataToGitHub(`Collections Uplink: ${ui.dirtyCount || 1} update(s)`);
   } catch (err) {
-    setUplinkStatus("PUSH ERROR: " + err.message);
-    toast("Push failed — see Uplink status");
+    setUplinkStatus("PUSH ERROR: " + err.message, true);
+    toast("Push failed — see Uplink bar");
   }
 };
 
 $("btnDownloadBackup").onclick = () => {
-  const blob = new Blob([JSON.stringify(DATA, null, 2)], { type: "application/json" });
+  DATA.updated = new Date().toISOString();
+  const blob = new Blob([JSON.stringify(DATA)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "collections_data.json";
@@ -1326,6 +1693,21 @@ $("btnDownloadBackup").onclick = () => {
 
 $("btnEntryStage").onclick = () => saveEntryFromModal(false);
 $("btnEntryPush").onclick = () => saveEntryFromModal(true);
+
+$("btnCompileSelected").onclick = openCompileModal;
+$("compSep").onchange = refreshCompilePreview;
+$("compOrder").onchange = refreshCompilePreview;
+$("btnCompileDraft").onclick = () => executeCompile(false);
+$("btnCompilePush").onclick = () => executeCompile(true);
+
+$("btnMoveSelected").onclick = openMoveEntriesModal;
+$("btnMoveEntriesConfirm").onclick = () => {
+  const target = $("moveEntriesTarget").value;
+  closeModal("moveEntriesModal");
+  moveEntriesToCategory([...ui.selectedEntries], target);
+};
+$("btnDeleteSelected").onclick = () => deleteEntries([...ui.selectedEntries]);
+$("btnClearSel").onclick = clearSelected;
 
 $("btnCatSave").onclick = () => {
   const name = $("cName").value.trim();
@@ -1347,6 +1729,12 @@ $("btnCatSave").onclick = () => {
   toast("Category saved");
 };
 
+$("btnCatUp").onclick = () => moveCategorySibling(ui.editingCatId, -1);
+$("btnCatDown").onclick = () => moveCategorySibling(ui.editingCatId, 1);
+$("btnCatIndent").onclick = () => { indentCategory(ui.editingCatId); openCatModal(ui.editingCatId); };
+$("btnCatOutdent").onclick = () => { outdentCategory(ui.editingCatId); openCatModal(ui.editingCatId); };
+$("btnCatMerge").onclick = () => mergeCategoryInto(ui.editingCatId, $("cMoveTarget").value);
+
 $("btnCatMoveAll").onclick = () => {
   const target = $("cMoveTarget").value;
   if (!target || !confirm("Move ALL direct entries in this category to the selected target?")) return;
@@ -1364,15 +1752,11 @@ $("btnCatMoveAll").onclick = () => {
 $("btnCatDelete").onclick = () => {
   const target = $("cMoveTarget").value;
   if (!target) { toast("Create another category first before deleting the last one."); return; }
-  if (!confirm("Delete this category? Its entries will move to the target above, and any sub-categories will move up one level.")) return;
+  if (!confirm("Delete this category? Direct entries move to the target above, and sub-categories move up one level.")) return;
   pushUndo();
   const victim = getCat(ui.editingCatId);
-  for (const e of DATA.entries) {
-    if (e.cat === victim.id) e.cat = target;
-  }
-  for (const ch of DATA.categories) {
-    if (ch.parentId === victim.id) ch.parentId = victim.parentId || null;
-  }
+  for (const e of DATA.entries) if (e.cat === victim.id) e.cat = target;
+  for (const ch of DATA.categories) if (ch.parentId === victim.id) ch.parentId = victim.parentId || null;
   DATA.categories = DATA.categories.filter(c => c.id !== victim.id);
   if (ui.selectedCat === victim.id) ui.selectedCat = "ALL";
   markDirty(1);
@@ -1381,17 +1765,14 @@ $("btnCatDelete").onclick = () => {
   toast("Category deleted");
 };
 
-$("btnMoveAllBranch").onclick = () => {
-  if (ui.selectedCat !== "ALL") openCatModal(ui.selectedCat);
-};
+$("btnManageBranch").onclick = () => { if (ui.selectedCat !== "ALL") openCatModal(ui.selectedCat); };
 
 $("btnSelectPage").onclick = () => {
-  document.querySelectorAll(".db-item").forEach(el => ui.selectedEntries.add(el.dataset.id));
+  document.querySelectorAll(".db-item").forEach(el => addSelected(el.dataset.id));
   updateSelectionUI();
 };
-$("btnClearSel").onclick = () => { ui.selectedEntries.clear(); updateSelectionUI(); };
 
-// Filters & Pagination
+// Filters & Pager
 let searchTimer;
 $("fSearch").addEventListener("input", () => {
   clearTimeout(searchTimer);
@@ -1416,8 +1797,9 @@ document.addEventListener("keydown", e => {
   if (ui.admin && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
     e.preventDefault(); doUndo();
   } else if (e.key === "Escape") {
-    ui.selectedEntries.clear(); updateSelectionUI();
-    closeModal("entryModal"); closeModal("catModal");
+    clearSelected();
+    closeMobileDrawer();
+    ["entryModal", "compileModal", "moveEntriesModal", "catModal"].forEach(closeModal);
   }
 });
 
@@ -1437,7 +1819,7 @@ document.addEventListener("keydown", e => {
     $("entriesList").innerHTML = `
       <div class="empty-state">
         <p><strong>${escapeHtml(err.message)}</strong></p>
-        <p>Run <code>python export_for_site.py</code> and upload <code>collections_data.json</code> into your <code>index/</code> folder.</p>
+        <p>Upload <code>collections_data.json</code> into your <code>index/</code> folder (generated by <code>export_for_site.py</code>).</p>
       </div>
     `;
   }
