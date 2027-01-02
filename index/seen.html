@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Scholar's Quest — Media Log</title>
+<style>
+  :root {
+    --navy: rgb(25, 50, 75);
+    --navy-dark: rgba(0, 12, 23, 0.96);
+    --navy-row: rgba(8, 22, 38, 0.9);
+    --navy-hover: rgba(34, 66, 98, 0.78);
+    --gold: rgb(219, 165, 27);
+    --gold-dim: rgba(219, 165, 27, 0.35);
+    --gold-glow: rgba(219, 165, 27, 0.22);
+    --text: #f3f5f8;
+    --muted: #9eb1c4;
+    --danger: #d94343;
+    --terminal: #0f0;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100vh;
+    background: var(--navy); color: var(--text);
+    font-family: sans-serif; overflow-x: hidden;
+  }
+  body.has-selection.admin-unlocked { padding-bottom: 76px; }
+
+  /* Header */
+  header {
+    background: var(--navy-dark);
+    border-bottom: 2px solid var(--gold);
+    box-shadow: 0 2px 18px var(--gold-glow);
+    padding: 10px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+    position: sticky; top: 0; z-index: 60;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand h1 {
+    margin: 0; font-size: 1.15rem; letter-spacing: 0.8px;
+    color: var(--gold); font-family: Georgia, serif; text-transform: uppercase;
+  }
+  .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 0.82rem;
+    border: 1px solid var(--gold-dim); padding: 4px 9px;
+  }
+  .nav-links a:hover { color: #fff; border-color: var(--gold); }
+  .header-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+  /* Buttons & Inputs */
+  button {
+    background: var(--navy); color: var(--text);
+    border: 1px solid var(--gold-dim);
+    padding: 7px 11px; font-size: 0.84rem; cursor: pointer;
+    font-family: sans-serif; touch-action: manipulation;
+  }
+  button:hover:not(:disabled) { border-color: var(--gold); background: var(--navy-hover); }
+  button:disabled { opacity: 0.42; cursor: not-allowed; }
+  button.gold { background: var(--gold); color: #000; font-weight: 700; border-color: var(--gold); }
+  button.gold:hover:not(:disabled) { background: #fff; border-color: #fff; color: #000; }
+  button.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+  button.danger:hover:not(:disabled) { filter: brightness(1.15); }
+
+  input[type="text"], input[type="password"], input[type="number"], select, textarea {
+    background: var(--navy); color: #fff;
+    border: 1px solid #000; padding: 8px 10px; font-size: 0.9rem;
+    font-family: sans-serif; max-width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { outline: 1px solid var(--gold); border-color: var(--gold); }
+  label.chk { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; color: var(--muted); cursor: pointer; }
+  label.chk input { accent-color: var(--gold); width: 16px; height: 16px; }
+
+  .admin-only { display: none !important; }
+  body.admin-unlocked .admin-only { display: inline-flex !important; }
+
+  /* Master Uplink Bar */
+  .uplink-bar {
+    display: none; background: #000b16; border-bottom: 2px solid var(--gold);
+    padding: 12px 16px; gap: 10px; flex-wrap: wrap; align-items: center;
+  }
+  .uplink-bar.open { display: flex; }
+  .uplink-status {
+    font-family: monospace; font-size: 0.8rem; color: var(--terminal);
+    background: #000; border: 1px solid #1e3a20; padding: 6px 10px;
+    flex: 1 1 260px; white-space: pre-wrap; word-break: break-word;
+  }
+  .uplink-status.err { color: #ff6b6b; border-color: #6b1d1d; }
+  .unsaved-badge {
+    background: #000; color: var(--gold); font-weight: 700;
+    padding: 1px 6px; font-size: 0.76rem; margin-left: 5px; display: none;
+  }
+  .unsaved-badge.show { display: inline-block; }
+
+  /* Main Container */
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 16px 14px 48px; }
+
+  /* Media Category Tabs */
+  .tabs-bar {
+    display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    background: var(--navy-dark); border: 1px solid var(--gold-dim);
+    padding: 8px 14px; font-size: 0.9rem; font-family: Georgia, serif;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .tab-btn.active {
+    background: var(--gold); color: #000; border-color: var(--gold); font-weight: 700;
+  }
+  .tab-count {
+    font-family: sans-serif; font-size: 0.74rem;
+    padding: 1px 6px; background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .tab-btn.active .tab-count { background: rgba(0, 0, 0, 0.18); border-color: rgba(0, 0, 0, 0.3); color: #000; }
+
+  /* Controls & Stats */
+  .controls-box {
+    background: var(--navy-dark); border: 1px solid var(--gold);
+    box-shadow: 0 0 14px var(--gold-glow);
+    padding: 12px 14px; margin-bottom: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .controls-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .controls-row input[type="text"] { flex: 1 1 200px; }
+  .stats-row {
+    display: flex; gap: 14px; flex-wrap: wrap; align-items: center;
+    font-size: 0.84rem; color: var(--muted);
+    border-top: 1px solid var(--gold-dim); padding-top: 8px;
+  }
+  .stats-row strong { color: var(--gold); }
+
+  /* Media Table */
+  .table-wrap {
+    background: var(--navy-dark); border: 1px solid var(--gold);
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    background: #000811; color: var(--gold); font-family: Georgia, serif;
+    text-align: left; padding: 10px 10px; font-size: 0.88rem;
+    border-bottom: 2px solid var(--gold); white-space: nowrap;
+    cursor: pointer; user-select: none;
+  }
+  thead th:hover { color: #fff; }
+  tbody tr {
+    border-bottom: 1px solid rgba(219, 165, 27, 0.16);
+    background: var(--navy-row); transition: background 0.08s;
+  }
+  tbody tr:nth-child(even) { background: rgba(4, 15, 28, 0.94); }
+  tbody tr:hover { background: var(--navy-hover); }
+  tbody tr.selected { background: rgba(219, 165, 27, 0.18) !important; }
+  td { padding: 9px 10px; vertical-align: middle; font-size: 0.93rem; }
+
+  .col-chk { width: 32px; display: none; }
+  body.admin-unlocked .col-chk { display: table-cell; }
+  .row-chk { width: 18px; height: 18px; accent-color: var(--gold); cursor: pointer; }
+
+  .col-rank { width: 52px; color: var(--muted); font-family: monospace; font-size: 0.85rem; }
+  .col-date { width: 120px; color: var(--muted); font-family: monospace; font-size: 0.85rem; white-space: nowrap; }
+  .col-score { width: 78px; text-align: center; font-weight: 700; font-family: monospace; font-size: 0.95rem; }
+  .score-pill {
+    display: inline-block; min-width: 48px; padding: 4px 8px;
+    text-align: center; font-weight: 700; border: 1px solid rgba(0,0,0,0.45);
+  }
+  .col-actions { width: 112px; text-align: right; white-space: nowrap; display: none; }
+  body.admin-unlocked .col-actions { display: table-cell; }
+  .col-actions button { padding: 3px 8px; font-size: 0.76rem; }
+
+  .title-line { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .cat-pill {
+    font-size: 0.72rem; background: var(--navy); color: var(--gold);
+    border: 1px solid var(--gold-dim); padding: 1px 6px; text-transform: uppercase;
+  }
+  .by-meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+  .note-toggle {
+    font-size: 0.74rem; color: var(--gold); background: rgba(219, 165, 27, 0.12);
+    border: 1px solid var(--gold-dim); padding: 1px 6px; cursor: pointer;
+  }
+  .note-toggle:hover { border-color: var(--gold); background: rgba(219, 165, 27, 0.25); }
+  .note-body {
+    display: none; margin-top: 6px; padding: 7px 10px;
+    background: rgba(0, 0, 0, 0.45); border-left: 2px solid var(--gold);
+    font-size: 0.85rem; color: #dbe6f2; line-height: 1.45; white-space: pre-wrap;
+  }
+  .note-body.open { display: block; }
+
+  .empty-state { text-align: center; padding: 40px 16px; color: var(--muted); }
+
+  /* Sticky Bottom Selection Bar */
+  .selection-bar {
+    display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 120;
+    background: #000b16; border-top: 2px solid var(--gold);
+    box-shadow: 0 -4px 18px rgba(0,0,0,0.7);
+    padding: 10px 14px; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+  }
+  body.admin-unlocked.has-selection .selection-bar { display: flex; }
+
+  /* Modals */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0, 6, 14, 0.82);
+    display: none; align-items: center; justify-content: center; z-index: 200; padding: 12px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--navy-dark); border: 2px solid var(--gold);
+    box-shadow: 0 0 24px var(--gold-glow);
+    width: 520px; max-width: 100%; max-height: 92vh; overflow-y: auto;
+    padding: 18px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .modal h2 {
+    margin: 0; color: var(--gold); font-family: Georgia, serif;
+    border-bottom: 1px solid var(--gold-dim); padding-bottom: 8px; font-size: 1.12rem;
+  }
+  .field { display: flex; flex-direction: column; gap: 5px; font-size: 0.88rem; }
+  .field label { font-weight: 600; }
+  .field textarea { min-height: 90px; resize: vertical; }
+  .inline-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
+  .inline-row > * { flex: 1 1 140px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+  .tab-mgr-row {
+    display: flex; align-items: center; gap: 6px; padding: 6px 8px;
+    background: var(--navy-row); border: 1px solid var(--gold-dim);
+  }
+  .tab-mgr-row span { flex: 1; font-size: 0.9rem; }
+
+  #toast {
+    position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+    background: #000; color: var(--gold); border: 1px solid var(--gold);
+    padding: 9px 16px; font-size: 0.88rem; opacity: 0; pointer-events: none;
+    transition: opacity 0.2s; z-index: 300; max-width: 92vw; text-align: center;
+  }
+  #toast.show { opacity: 1; }
+
+  @media (max-width: 720px) {
+    header { padding: 10px 12px; }
+    .brand h1 { font-size: 1rem; }
+    .wrap { padding: 10px 8px 44px; }
+    button { min-height: 36px; }
+    input[type="text"], input[type="password"], input[type="number"], select, textarea { font-size: 16px !important; padding: 10px; }
+    td, th { padding: 8px 6px; font-size: 0.86rem; }
+    .col-rank { width: 36px; }
+    .col-date { width: 88px; font-size: 0.78rem; }
+    .col-score { width: 60px; }
+    .score-pill { min-width: 40px; padding: 3px 5px; font-size: 0.84rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>The Scholar's Media Log</h1>
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="personal.html">Personal</a>
+      <a href="collections.html">Collections</a>
+    </nav>
+  </div>
+  <div class="header-actions">
+    <button class="gold admin-only" id="btnAddEntry">+ Log Media</button>
+    <button class="admin-only" id="btnManageTabs">Tabs</button>
+    <button id="btnUplinkToggle">Master Uplink</button>
+  </div>
+</header>
+
+<!-- Integrated Master Uplink Bar -->
+<div class="uplink-bar" id="uplinkBar">
+  <input type="password" id="ghToken" placeholder="GitHub Token (ghp_... or github_pat_...)" style="flex:1 1 220px;max-width:300px">
+  <label class="chk"><input type="checkbox" id="rememberToken"> Remember</label>
+  <button class="gold" id="btnUnlock">Unlock GitHub</button>
+  <button id="btnUnlockOffline">Offline Edit</button>
+  <button class="admin-only" id="btnLock">Lock</button>
+  <button class="admin-only" id="btnUndo" disabled>Undo</button>
+  <button class="gold admin-only" id="btnPushGitHub">Push to GitHub<span class="unsaved-badge" id="unsavedBadge">0</span></button>
+  <button class="admin-only" id="btnBackup">Backup JSON</button>
+  <div class="uplink-status" id="uplinkStatus">LOCKED — Read-Only Mode. Unlock GitHub (or Offline Edit) to add, edit, or delete records.</div>
+</div>
+
+<div class="wrap">
+  <div class="tabs-bar" id="tabsBar"></div>
+
+  <section class="controls-box">
+    <div class="controls-row">
+      <input type="text" id="fSearch" placeholder="Search title, notes, date, author...">
+      <select id="fSort">
+        <option value="score">Sort: Score (Rank)</option>
+        <option value="date">Sort: Date</option>
+        <option value="name">Sort: Name (A–Z)</option>
+      </select>
+      <button id="btnFlipDir" title="Reverse current sort order (replaces flip*.html)">⇅ Flip Order</button>
+      <select id="fMinScore">
+        <option value="all">All Scores</option>
+        <option value="90">90+ Only</option>
+        <option value="80">80+ Only</option>
+        <option value="70">70+ Only</option>
+        <option value="unrated">Unrated (???)</option>
+      </select>
+      <button id="fReset">Reset</button>
+    </div>
+    <div class="stats-row" id="statsRow">Loading...</div>
+  </section>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-chk"><input type="checkbox" id="chkAllVisible" class="row-chk" title="Select all shown"></th>
+          <th class="col-rank" onclick="setSort('score')">#</th>
+          <th onclick="setSort('name')">Name &amp; Notes</th>
+          <th class="col-date" onclick="setSort('date')">Date</th>
+          <th class="col-score" onclick="setSort('score')">Score</th>
+          <th class="col-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <tr><td colspan="6" class="empty-state">Loading media records...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Sticky Bottom Bulk Bar -->
+<div class="selection-bar">
+  <strong id="selCountLabel" style="color:var(--gold)">0 selected</strong>
+  <button id="btnBulkMove">Move to Tab...</button>
+  <button class="danger" id="btnBulkDelete">Delete</button>
+  <button id="btnClearSel">Clear</button>
+</div>
+
+<div id="toast"></div>
+
+<!-- Add / Edit Media Entry Modal -->
+<div class="modal-bg" id="entryModal">
+  <div class="modal">
+    <h2 id="entryModalTitle">Log New Media</h2>
+    <div class="inline-row">
+      <div class="field">
+        <label>Category:</label>
+        <select id="mCat"></select>
+      </div>
+      <div class="field">
+        <label>Score (0–100, or blank for ???):</label>
+        <input type="text" id="mScore" placeholder="e.g. 92 or ???">
+      </div>
+    </div>
+    <div class="field">
+      <label>Title / Name:</label>
+      <input type="text" id="mName" placeholder="e.g. Smiling Friends">
+    </div>
+    <div class="inline-row">
+      <div class="field">
+        <label>Date (YYYY-MM-DD, YYYY, or ???):</label>
+        <div style="display:flex;gap:6px">
+          <input type="text" id="mDate" placeholder="2027-01-01" style="flex:1">
+          <button type="button" id="btnToday">Today</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Author / Creator (optional):</label>
+        <input type="text" id="mBy" placeholder="Optional">
+      </div>
+    </div>
+    <div class="field">
+      <label>Note / Mini-Review (hover on desktop, tap on mobile):</label>
+      <textarea id="mNote" placeholder="Thoughts, episode count, favorite parts..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button onclick="closeModal('entryModal')">Cancel</button>
+      <button id="btnSaveDraft">Save Draft</button>
+      <button class="gold" id="btnSavePush">Save &amp; Push to GitHub</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bulk Move Modal -->
+<div class="modal-bg" id="moveModal">
+  <div class="modal">
+    <h2 id="moveModalTitle">Move Selected Records</h2>
+    <div class="field">
+      <label>Target Media Tab:</label>
+      <select id="moveTarget"></select>
+    </div>
+    <div class="modal-actions">
+      <button onclick="closeModal('moveModal')">Cancel</button>
+      <button class="gold" id="btnConfirmMove">Move</button>
+    </div>
+  </div>
+</div>
+
+<!-- Manage Media Tabs Modal -->
+<div class="modal-bg" id="tabsModal">
+  <div class="modal">
+    <h2>Manage Media Categories</h2>
+    <div class="inline-row">
+      <input type="text" id="newTabName" placeholder="New category (e.g. Anime, Music)">
+      <button class="gold" id="btnCreateTab" style="flex:0 0 auto">+ Add Tab</button>
+    </div>
+    <div id="tabsMgrList" style="display:flex;flex-direction:column;gap:6px"></div>
+    <div class="modal-actions">
+      <button onclick="closeModal('tabsModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const GITHUB_USER = "the-scholars-quest";
+const REPO_NAME   = "the-scholars-quest.github.io";
+const DATA_PATH   = "index/media_data.json";
+const LOCAL_FETCH = "media_data.json";
+
+let DATA = { version: 1, updated: "", types: [], items: [] };
+let fileSha = null;
+
+const ui = {
+  tab: "all",
+  sort: "score",
+  dir: -1, // -1 = desc (highest score / newest date first), 1 = asc
+  admin: false,
+  token: "",
+  dirty: 0,
+  selected: new Set(),
+  openNotes: new Set(),
+  undoStack: [],
+  editingId: null,
+  visibleItems: [],
+};
+
+const $ = id => document.getElementById(id);
+
+function escapeHtml(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function utoa(str) {
+  const bytes = new TextEncoder().encode(str);
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+function atou(b64) {
+  const binary = atob(b64.replace(/\s/g, ""));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+function setStatus(msg, isErr = false) {
+  const el = $("uplinkStatus");
+  el.textContent = msg;
+  el.classList.toggle("err", isErr);
+}
+
+function uid(prefix) {
+  return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+}
+
+// Your exact score color gradient (red -> yellow -> green -> cyan)
+function scoreStyle(val) {
+  if (val === null || val === undefined || val === "" || isNaN(Number(val))) {
+    return "background:#1b2430;color:#9eb1c4;";
+  }
+  const s = Math.max(0, Math.min(100, Number(val)));
+  let r, g, b;
+  if (s === 100) { r = 0; g = 255; b = 255; }
+  else if (s >= 80) { const ratio = (s - 80) / 20; r = 0; g = 255; b = Math.round(255 * ratio); }
+  else if (s >= 50) { const ratio = (s - 50) / 30; r = Math.round(255 * (1 - ratio)); g = 255; b = 0; }
+  else { const ratio = s / 50; r = 255; g = Math.round(255 * ratio); b = 0; }
+  return `background:rgb(${r},${g},${b});color:#000;`;
+}
+
+// Extracts sortable date key (handles 2026-07-02, 2024, 2016/2023, ???)
+function dateSortKey(d) {
+  const str = String(d || "").trim();
+  const iso = str.match(/(\d{4})-(\d{1,2})(?:-(\d{1,2}))?/);
+  if (iso) return `${iso[1]}-${iso[2].padStart(2, "0")}-${(iso[3] || "00").padStart(2, "0")}`;
+  const years = str.match(/\d{4}/g);
+  if (years) return `${years[years.length - 1]}-00-00`;
+  return "";
+}
+
+function numScore(s) {
+  if (s === null || s === undefined || s === "" || isNaN(Number(s))) return null;
+  return Number(s);
+}
+
+// === UNDO & DIRTY ===
+function pushUndo() {
+  ui.undoStack.push(JSON.stringify(DATA));
+  if (ui.undoStack.length > 25) ui.undoStack.shift();
+  $("btnUndo").disabled = false;
+}
+
+function markDirty(n = 1) {
+  ui.dirty += n;
+  const b = $("unsavedBadge");
+  b.textContent = ui.dirty;
+  b.classList.toggle("show", ui.dirty > 0);
+  setStatus(ui.token
+    ? `UNLOCKED — ${ui.dirty} unsaved edit(s). Click "Push to GitHub" when ready.`
+    : `OFFLINE EDIT — ${ui.dirty} local edit(s). Click "Backup JSON" or unlock GitHub to push.`
+  );
+}
+
+function clearDirty() {
+  ui.dirty = 0;
+  $("unsavedBadge").classList.remove("show");
+}
+
+function doUndo() {
+  if (!ui.undoStack.length) return;
+  DATA = JSON.parse(ui.undoStack.pop());
+  $("btnUndo").disabled = ui.undoStack.length === 0;
+  ui.selected.clear();
+  markDirty(1);
+  renderAll();
+  toast("Undid last change");
+}
+
+// === GITHUB API (BEARER AUTH + BLOB FALLBACK) ===
+function ghHeaders(token, withJson = false) {
+  const h = { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" };
+  if (withJson) h["Content-Type"] = "application/json";
+  return h;
+}
+
+async function verifyToken(token) {
+  const res = await fetch("https://api.github.com/user", { headers: ghHeaders(token) });
+  if (res.status === 401) {
+    throw new Error("401 Unauthorized — Token is expired, revoked, or mistyped. Generate a Classic (repo) or Fine-grained (Contents: Read & Write) token at github.com/settings/tokens.");
+  }
+  if (!res.ok) throw new Error(`Auth check failed (${res.status})`);
+  return await res.json();
+}
+
+async function getFileSafely(token, path) {
+  const res = await fetch(
+    `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/${path}?t=${Date.now()}`,
+    { headers: ghHeaders(token) }
+  );
+  if (res.status === 404) return { text: null, sha: null };
+  if (!res.ok) throw new Error(`GitHub read error (${res.status})`);
+  const fd = await res.json();
+  let text = "";
+  if (fd.content && fd.content.trim() !== "") text = atou(fd.content);
+  else {
+    const bRes = await fetch(
+      `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/git/blobs/${fd.sha}`,
+      { headers: ghHeaders(token) }
+    );
+    if (!bRes.ok) throw new Error(`Blob read error (${bRes.status})`);
+    text = atou((await bRes.json()).content);
+  }
+  return { text, sha: fd.sha };
+}
+
+async function pushToGitHub(msg = "Media Log Uplink: Updated records") {
+  if (!ui.token) throw new Error("Offline Edit Mode active — unlock GitHub first or use Backup JSON.");
+  setStatus("UPLINKING — Checking latest SHA...");
+  const mRes = await fetch(
+    `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/${DATA_PATH}?t=${Date.now()}`,
+    { headers: ghHeaders(ui.token) }
+  );
+  let sha = fileSha;
+  if (mRes.ok) sha = (await mRes.json()).sha;
+  else if (mRes.status === 404) sha = null;
+
+  DATA.updated = new Date().toISOString();
+  const body = { message: msg, content: utoa(JSON.stringify(DATA)) };
+  if (sha) body.sha = sha;
+
+  setStatus("UPLINKING — Pushing index/media_data.json...");
+  const putRes = await fetch(
+    `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/${DATA_PATH}`,
+    { method: "PUT", headers: ghHeaders(ui.token, true), body: JSON.stringify(body) }
+  );
+  if (!putRes.ok) throw new Error(`GitHub write failed (${putRes.status}): ${(await putRes.text()).slice(0, 140)}`);
+  const out = await putRes.json();
+  fileSha = out.content ? out.content.sha : null;
+  clearDirty();
+  setStatus("UPLINK COMPLETE — Synced with GitHub (live site updates in ~30–60s).");
+  toast("Pushed to GitHub!");
+}
+
+// === RENDERING ===
+function getTypeName(id) {
+  const t = DATA.types.find(x => x.id === id);
+  return t ? t.name : id;
+}
+
+function renderTabs() {
+  const counts = {};
+  for (const it of DATA.items) counts[it.c] = (counts[it.c] || 0) + 1;
+
+  const bar = $("tabsBar");
+  const allBtn = `<button class="tab-btn ${ui.tab === "all" ? "active" : ""}" onclick="selectTab('all')">All <span class="tab-count">${DATA.items.length}</span></button>`;
+  const typeBtns = DATA.types.map(t =>
+    `<button class="tab-btn ${ui.tab === t.id ? "active" : ""}" onclick="selectTab('${t.id}')">${escapeHtml(t.name)} <span class="tab-count">${counts[t.id] || 0}</span></button>`
+  ).join("");
+  bar.innerHTML = allBtn + typeBtns;
+}
+
+function setSort(field) {
+  if (ui.sort === field) ui.dir *= -1;
+  else {
+    ui.sort = field;
+    ui.dir = field === "name" ? 1 : -1;
+  }
+  $("fSort").value = ui.sort;
+  renderTable();
+}
+
+function renderTable() {
+  const q = $("fSearch").value.trim().toLowerCase();
+  const minScore = $("fMinScore").value;
+
+  let list = DATA.items.filter(it => {
+    if (ui.tab !== "all" && it.c !== ui.tab) return false;
+    const ns = numScore(it.s);
+    if (minScore === "unrated") { if (ns !== null) return false; }
+    else if (minScore !== "all") { if (ns === null || ns < Number(minScore)) return false; }
+    if (q) {
+      const hay = `${it.n || ""} ${it.note || ""} ${it.d || ""} ${it.by || ""} ${it.c || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  list.sort((a, b) => {
+    if (ui.sort === "score") {
+      const sa = numScore(a.s), sb = numScore(b.s);
+      if (sa === null && sb === null) return (a.n || "").localeCompare(b.n || "");
+      if (sa === null) return 1; // keep unrated at bottom
+      if (sb === null) return -1;
+      if (sa !== sb) return (sa - sb) * ui.dir;
+      return dateSortKey(b.d).localeCompare(dateSortKey(a.d));
+    }
+    if (ui.sort === "date") {
+      const da = dateSortKey(a.d), db = dateSortKey(b.d);
+      if (!da && !db) return (a.n || "").localeCompare(b.n || "");
+      if (!da) return 1;
+      if (!db) return -1;
+      if (da !== db) return da.localeCompare(db) * ui.dir;
+      return (numScore(b.s) ?? -1) - (numScore(a.s) ?? -1);
+    }
+    return (a.n || "").localeCompare(b.n || "") * ui.dir;
+  });
+
+  ui.visibleItems = list;
+
+  // Stats
+  const rated = list.map(x => numScore(x.s)).filter(x => x !== null);
+  const avg = rated.length ? (rated.reduce((a, b) => a + b, 0) / rated.length).toFixed(1) : "—";
+  const perfect = rated.filter(x => x === 100).length;
+  const dirLabel = ui.sort === "name" ? (ui.dir === 1 ? "A→Z" : "Z→A") : (ui.dir === -1 ? "High/New → Low/Old" : "Low/Old → High/New");
+  $("statsRow").innerHTML = `
+    <span>Showing <strong>${list.length}</strong> entries</span>
+    <span>Avg Score: <strong>${avg}</strong></span>
+    <span>100s: <strong>${perfect}</strong></span>
+    <span>Order: <strong>${dirLabel}</strong></span>
+  `;
+
+  const tbody = $("tableBody");
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No media entries match this filter.</td></tr>`;
+    updateSelectionUI();
+    return;
+  }
+
+  tbody.innerHTML = list.map((it, i) => {
+    const sel = ui.selected.has(it.id);
+    const noteOpen = ui.openNotes.has(it.id);
+    const scoreText = (it.s === null || it.s === undefined || it.s === "") ? "???" : String(it.s);
+    const noteAttr = it.note ? `title="${escapeHtml(it.note)}"` : "";
+    return `
+      <tr class="${sel ? "selected" : ""}" data-id="${it.id}">
+        <td class="col-chk"><input type="checkbox" class="row-chk" ${sel ? "checked" : ""}></td>
+        <td class="col-rank">${i + 1}</td>
+        <td ${noteAttr}>
+          <div class="title-line">
+            <span>${escapeHtml(it.n)}</span>
+            ${ui.tab === "all" ? `<span class="cat-pill">${escapeHtml(getTypeName(it.c))}</span>` : ""}
+            ${it.note ? `<button type="button" class="note-toggle" onclick="toggleNote('${it.id}')">${noteOpen ? "Hide Note" : "Note"}</button>` : ""}
+          </div>
+          ${it.by ? `<div class="by-meta">${escapeHtml(it.by)}</div>` : ""}
+          ${it.note ? `<div class="note-body ${noteOpen ? "open" : ""}">${escapeHtml(it.note)}</div>` : ""}
+        </td>
+        <td class="col-date">${escapeHtml(it.d || "???")}</td>
+        <td class="col-score"><span class="score-pill" style="${scoreStyle(it.s)}">${escapeHtml(scoreText)}</span></td>
+        <td class="col-actions">
+          <button type="button" onclick="openEntryModal('${it.id}')">Edit</button>
+          <button type="button" class="danger" onclick="deleteItems(['${it.id}'])">Del</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  tbody.querySelectorAll(".row-chk").forEach(chk => {
+    chk.addEventListener("change", () => {
+      const id = chk.closest("tr").dataset.id;
+      if (chk.checked) ui.selected.add(id);
+      else ui.selected.delete(id);
+      updateSelectionUI();
+    });
+  });
+
+  updateSelectionUI();
+}
+
+function toggleNote(id) {
+  if (ui.openNotes.has(id)) ui.openNotes.delete(id);
+  else ui.openNotes.add(id);
+  renderTable();
+}
+
+function updateSelectionUI() {
+  document.querySelectorAll("#tableBody tr[data-id]").forEach(tr => {
+    const sel = ui.selected.has(tr.dataset.id);
+    tr.classList.toggle("selected", sel);
+    const chk = tr.querySelector(".row-chk");
+    if (chk) chk.checked = sel;
+  });
+  const n = ui.selected.size;
+  document.body.classList.toggle("has-selection", n > 0);
+  $("selCountLabel").textContent = `${n} selected`;
+  $("chkAllVisible").checked = ui.visibleItems.length > 0 && ui.visibleItems.every(x => ui.selected.has(x.id));
+}
+
+function renderAll() {
+  renderTabs();
+  renderTable();
+}
+
+function selectTab(tabId, updateHash = true) {
+  ui.tab = tabId;
+  ui.selected.clear();
+  if (updateHash) history.replaceState(null, "", "#" + tabId);
+  renderAll();
+}
+
+// === MODALS & MUTATIONS ===
+function closeModal(id) { $(id).classList.remove("open"); }
+
+function openEntryModal(editId = null) {
+  ui.editingId = editId;
+  $("mCat").innerHTML = DATA.types.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join("");
+
+  if (editId) {
+    const it = DATA.items.find(x => x.id === editId);
+    if (!it) return;
+    $("entryModalTitle").textContent = "Edit Media Record";
+    $("mCat").value = it.c;
+    $("mName").value = it.n || "";
+    $("mDate").value = it.d || "";
+    $("mScore").value = (it.s === null || it.s === undefined) ? "" : String(it.s);
+    $("mBy").value = it.by || "";
+    $("mNote").value = it.note || "";
+  } else {
+    $("entryModalTitle").textContent = "Log New Media";
+    if (ui.tab !== "all") $("mCat").value = ui.tab;
+    $("mName").value = "";
+    $("mDate").value = new Date().toISOString().slice(0, 10);
+    $("mScore").value = "";
+    $("mBy").value = "";
+    $("mNote").value = "";
+  }
+  $("btnSavePush").style.display = ui.token ? "inline-block" : "none";
+  $("entryModal").classList.add("open");
+  $("mName").focus();
+}
+
+async function saveEntry(pushNow) {
+  const c = $("mCat").value;
+  const n = $("mName").value.trim();
+  const d = $("mDate").value.trim();
+  const sRaw = $("mScore").value.trim();
+  const by = $("mBy").value.trim();
+  const note = $("mNote").value.trim();
+  if (!n) { toast("Title / Name is required."); return; }
+
+  let s = null;
+  if (sRaw && !["???", "?", "n/a", "-"].includes(sRaw.toLowerCase())) {
+    const num = Number(sRaw);
+    s = isNaN(num) ? sRaw : num;
+  }
+
+  pushUndo();
+  if (ui.editingId) {
+    const it = DATA.items.find(x => x.id === ui.editingId);
+    if (it) {
+      it.c = c; it.n = n; it.d = d; it.s = s;
+      if (by) it.by = by; else delete it.by;
+      if (note) it.note = note; else delete it.note;
+    }
+  } else {
+    const obj = { id: uid("m"), c, n, d, s };
+    if (by) obj.by = by;
+    if (note) obj.note = note;
+    DATA.items.unshift(obj);
+  }
+  markDirty(1);
+  closeModal("entryModal");
+  renderAll();
+  toast(ui.editingId ? "Record updated" : `Logged "${n}"`);
+
+  if (pushNow) {
+    try { await pushToGitHub(`Media Log: ${ui.editingId ? "Edited" : "Logged"} "${n}"`); }
+    catch (err) { setStatus("PUSH ERROR: " + err.message, true); toast("Saved locally, push failed"); }
+  }
+}
+
+function deleteItems(ids) {
+  if (!ids.length) return;
+  if (!confirm(`Delete ${ids.length} media record(s)? (Undoable)`)) return;
+  pushUndo();
+  const set = new Set(ids);
+  DATA.items = DATA.items.filter(x => !set.has(x.id));
+  ids.forEach(id => ui.selected.delete(id));
+  markDirty(ids.length);
+  renderAll();
+  toast(`Deleted ${ids.length} record(s)`);
+}
+
+function renderTabsManager() {
+  $("tabsMgrList").innerHTML = DATA.types.map((t, idx) => `
+    <div class="tab-mgr-row">
+      <span>${escapeHtml(t.name)}</span>
+      <button type="button" onclick="moveTab(${idx}, -1)" ${idx === 0 ? "disabled" : ""}>↑</button>
+      <button type="button" onclick="moveTab(${idx}, 1)" ${idx === DATA.types.length - 1 ? "disabled" : ""}>↓</button>
+      <button type="button" onclick="renameTab('${t.id}')">Rename</button>
+      <button type="button" class="danger" onclick="deleteTab('${t.id}')">Del</button>
+    </div>
+  `).join("");
+}
+
+function moveTab(idx, dir) {
+  const sw = idx + dir;
+  if (sw < 0 || sw >= DATA.types.length) return;
+  pushUndo();
+  [DATA.types[idx], DATA.types[sw]] = [DATA.types[sw], DATA.types[idx]];
+  markDirty(1);
+  renderTabsManager();
+  renderAll();
+}
+
+function renameTab(id) {
+  const t = DATA.types.find(x => x.id === id);
+  const next = prompt("Rename category:", t.name);
+  if (!next || !next.trim()) return;
+  pushUndo();
+  t.name = next.trim();
+  markDirty(1);
+  renderTabsManager();
+  renderAll();
+}
+
+function deleteTab(id) {
+  if (DATA.types.length <= 1) { toast("Keep at least one category."); return; }
+  const fallback = DATA.types.find(x => x.id !== id);
+  if (!confirm(`Delete "${getTypeName(id)}"? Its records will move to "${fallback.name}".`)) return;
+  pushUndo();
+  for (const it of DATA.items) if (it.c === id) it.c = fallback.id;
+  DATA.types = DATA.types.filter(x => x.id !== id);
+  if (ui.tab === id) ui.tab = "all";
+  markDirty(1);
+  renderTabsManager();
+  renderAll();
+}
+
+// === EVENTS ===
+$("btnUplinkToggle").onclick = () => $("uplinkBar").classList.toggle("open");
+$("btnAddEntry").onclick = () => openEntryModal(null);
+$("btnManageTabs").onclick = () => { renderTabsManager(); $("tabsModal").classList.add("open"); };
+$("btnToday").onclick = () => { $("mDate").value = new Date().toISOString().slice(0, 10); };
+
+$("btnCreateTab").onclick = () => {
+  const name = $("newTabName").value.trim();
+  if (!name) return;
+  const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || uid("tab");
+  if (DATA.types.some(t => t.id === id)) { toast("Category already exists."); return; }
+  pushUndo();
+  DATA.types.push({ id, name });
+  $("newTabName").value = "";
+  markDirty(1);
+  renderTabsManager();
+  renderAll();
+};
+
+$("btnUnlock").onclick = async () => {
+  const tok = $("ghToken").value.replace(/[\s'"]/g, "");
+  if (!tok) { toast("Paste your token first (or use Offline Edit)."); return; }
+  setStatus("VERIFYING TOKEN...");
+  try {
+    const user = await verifyToken(tok);
+    const remote = await getFileSafely(tok, DATA_PATH);
+    ui.token = tok;
+    ui.admin = true;
+    document.body.classList.add("admin-unlocked");
+    if ($("rememberToken").checked) localStorage.setItem("sq_gh_token", tok);
+    else localStorage.removeItem("sq_gh_token");
+    if (remote.text) { DATA = JSON.parse(remote.text); fileSha = remote.sha; }
+    clearDirty();
+    setStatus(`UNLOCKED as @${user.login} — Ready to log, edit, and push.`);
+    renderAll();
+    toast(`Unlocked as @${user.login}`);
+  } catch (err) {
+    setStatus("ERROR: " + err.message, true);
+    toast("Unlock failed — see Uplink bar");
+  }
+};
+
+$("btnUnlockOffline").onclick = () => {
+  ui.admin = true;
+  document.body.classList.add("admin-unlocked");
+  setStatus("OFFLINE EDIT MODE — Edit freely & use Backup JSON to save.");
+  renderAll();
+};
+
+$("btnLock").onclick = () => {
+  ui.admin = false; ui.token = ""; ui.selected.clear();
+  document.body.classList.remove("admin-unlocked", "has-selection");
+  setStatus("LOCKED — Read-Only Mode");
+  renderAll();
+};
+
+$("btnUndo").onclick = doUndo;
+$("btnPushGitHub").onclick = async () => {
+  try { await pushToGitHub(`Media Log Uplink: ${ui.dirty || 1} update(s)`); }
+  catch (err) { setStatus("PUSH ERROR: " + err.message, true); toast("Push failed"); }
+};
+$("btnBackup").onclick = () => {
+  const blob = new Blob([JSON.stringify(DATA)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "media_data.json";
+  a.click();
+};
+
+$("btnSaveDraft").onclick = () => saveEntry(false);
+$("btnSavePush").onclick = () => saveEntry(true);
+
+$("btnFlipDir").onclick = () => { ui.dir *= -1; renderTable(); };
+$("fSort").onchange = () => { ui.sort = $("fSort").value; ui.dir = ui.sort === "name" ? 1 : -1; renderTable(); };
+$("fMinScore").onchange = renderTable;
+let sTimer;
+$("fSearch").addEventListener("input", () => { clearTimeout(sTimer); sTimer = setTimeout(renderTable, 150); });
+$("fReset").onclick = () => {
+  $("fSearch").value = ""; $("fMinScore").value = "all";
+  ui.sort = "score"; ui.dir = -1; $("fSort").value = "score";
+  renderTable();
+};
+
+$("chkAllVisible").onchange = () => {
+  if ($("chkAllVisible").checked) ui.visibleItems.forEach(x => ui.selected.add(x.id));
+  else ui.visibleItems.forEach(x => ui.selected.delete(x.id));
+  updateSelectionUI();
+};
+
+$("btnClearSel").onclick = () => { ui.selected.clear(); updateSelectionUI(); };
+$("btnBulkDelete").onclick = () => deleteItems([...ui.selected]);
+$("btnBulkMove").onclick = () => {
+  $("moveModalTitle").textContent = `Move ${ui.selected.size} Record(s)`;
+  $("moveTarget").innerHTML = DATA.types.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join("");
+  $("moveModal").classList.add("open");
+};
+$("btnConfirmMove").onclick = () => {
+  const target = $("moveTarget").value;
+  pushUndo();
+  for (const it of DATA.items) if (ui.selected.has(it.id)) it.c = target;
+  const n = ui.selected.size;
+  ui.selected.clear();
+  markDirty(n);
+  closeModal("moveModal");
+  renderAll();
+  toast(`Moved ${n} record(s) → ${getTypeName(target)}`);
+};
+
+document.addEventListener("keydown", e => {
+  const tag = (e.target.tagName || "").toLowerCase();
+  if (tag === "input" || tag === "textarea" || tag === "select") return;
+  if (ui.admin && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); doUndo(); }
+  else if (e.key === "Escape") { ui.selected.clear(); updateSelectionUI(); ["entryModal", "moveModal", "tabsModal"].forEach(closeModal); }
+});
+
+window.addEventListener("hashchange", () => {
+  const h = location.hash.replace("#", "").toLowerCase();
+  if (h === "all" || DATA.types.some(t => t.id === h)) selectTab(h, false);
+});
+
+// === BOOT ===
+(async function init() {
+  const saved = localStorage.getItem("sq_gh_token");
+  if (saved) { $("ghToken").value = saved; $("rememberToken").checked = true; }
+  try {
+    const res = await fetch(`${LOCAL_FETCH}?v=${Date.now()}`);
+    if (!res.ok) throw new Error(`Could not load ${LOCAL_FETCH} (${res.status})`);
+    DATA = await res.json();
+    const h = location.hash.replace("#", "").toLowerCase();
+    if (h && (h === "all" || DATA.types.some(t => t.id === h))) ui.tab = h;
+    renderAll();
+  } catch (err) {
+    $("tableBody").innerHTML = `<tr><td colspan="6" class="empty-state"><strong>${escapeHtml(err.message)}</strong><br>Run <code>python compile_media.py</code> to generate <code>index/media_data.json</code>.</td></tr>`;
+  }
+})();
+</script>
+</body>
+</html>
